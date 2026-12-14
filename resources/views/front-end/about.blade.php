@@ -1,295 +1,266 @@
 @extends('layouts.master')
-@section('title','About Us - Best Deals and Discounts ' . date('Y') . ' | ' . config('app.name'))
-@section('description','Learn more about '.config('app.name').', your go-to source for the best deals and discounts. Discover our mission, values, and how we help you save more.')
-@section('keywords','deals, discounts, coupons, savings, affiliate marketing')
+
+@section('title', __('about.title') . ' — ' . date('Y') . ' | ' . config('app.name'))
+@section('description', __('about.lead'))
+@section('keywords', 'about us, our story, editorial journal, blog, ' . config('app.name'))
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/about.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/about.css') }}">
 @endpush
 
 @section('content')
-<!-- About Header -->
-<div class="about-header">
-    <div class="container">
-        <div class="about-header-content">
-            <h1>@lang('about.heading-1')</h1>
-            <p class="lead">@lang('about.heading-2')</p>
+<main class="journal-about">
+
+    {{-- ================= HEADER ================= --}}
+    <header class="j-about-header">
+        <div class="container text-center position-relative">
+            <span class="j-section-label">@lang('about.eyebrow')</span>
+            <h1>@lang('about.title')</h1>
+            <p class="j-about-lead">@lang('about.lead')</p>
         </div>
-    </div>
-</div>
+    </header>
 
-<div class="container text-capitalized ">
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb breadcrumb-custom">
-            <li class="breadcrumb-item">
-                <a href="/" class="text-decoration-none">
-                    <i class="fas fa-home me-1"></i>@lang('nav.home')
-                </a>
-            </li>
-            <li class="breadcrumb-item active text-secondary" aria-current="page">@lang('nav.about')</li>
-        </ol>
-    </nav>
+    <div class="container pb-5">
 
-    <!-- Main Content -->
-    <div class="about-content">
-        <h1 class="page-heading">Welcome to {{config('app.name')}}</h1>
+        {{-- ================= BREADCRUMB ================= --}}
+        <nav aria-label="breadcrumb" class="reveal">
+            <ol class="j-breadcrumb">
+                <li>
+                    <a href="{{ url(app()->getLocale().'/') }}">
+                        <i class="bi bi-house-door"></i> @lang('nav.home')
+                    </a>
+                </li>
+                <li class="sep">/</li>
+                <li class="current" aria-current="page">@lang('nav.about')</li>
+            </ol>
+        </nav>
 
-        <!-- Introduction Section -->
-        <section class="about-section">
-            <h2>@lang('about.heading-3')</h2>
-            <p>@lang('about.heading-4')</p>
+        {{-- ================= INTRO ================= --}}
+        <section class="j-about-card reveal">
+            <span class="j-section-label">@lang('about.intro_label')</span>
+            <h2 class="j-about-heading">@lang('about.intro_heading')</h2>
+            <div class="j-about-text">
+                <h3>@lang('about.intro_subheading')</h3>
+                <p>@lang('about.intro_paragraph')</p>
+            </div>
         </section>
 
-        <!-- Mission & Vision -->
-        <div class="mission-vision-grid">
-            <div class="mission-card">
-                <i class="fas fa-bullseye"></i>
-                <h3>Our Mission</h3>
-                <p>@lang('about.heading-6')</p>
+        {{-- ================= MISSION & VISION ================= --}}
+        <div class="row g-4 my-2">
+            <div class="col-md-6 reveal">
+                <div class="j-mv-card">
+                    <div class="j-mv-icon">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+                    <h3>@lang('about.mission_title')</h3>
+                    <p>@lang('about.mission_text')</p>
+                </div>
             </div>
-            <div class="vision-card">
-                <i class="fas fa-eye"></i>
-                <h3>Our Vision</h3>
-                <p>@lang('about.heading-19')</p>
+            <div class="col-md-6 reveal">
+                <div class="j-mv-card">
+                    <div class="j-mv-icon">
+                        <i class="bi bi-eye"></i>
+                    </div>
+                    <h3>@lang('about.vision_title')</h3>
+                    <p>@lang('about.vision_text')</p>
+                </div>
             </div>
         </div>
 
-        <!-- What Sets Us Apart -->
-        <section class="about-section">
-            <h2>@lang('about.heading-5')</h2>
-            <p>@lang('about.heading-6')</p>
+        {{-- ================= WHAT SETS US APART ================= --}}
+        <section class="j-about-card reveal">
+            <span class="j-section-label">@lang('about.difference_label')</span>
+            <h2 class="j-about-heading">@lang('about.difference_heading')</h2>
+            <p class="j-about-lead-text">@lang('about.difference_lead')</p>
 
-            <h3>@lang('about.heading-7')</h3>
-            <p>@lang('about.heading-8')</p>
-
-            <h3>@lang('about.heading-9')</h3>
-            <p>@lang('about.heading-10')</p>
-
-            <h3>@lang('about.heading-11')</h3>
-            <p>@lang('about.heading-12')</p>
-
-            <h3>@lang('about.heading-13')</h3>
-            <p>@lang('about.heading-14')</p>
-            <p>@lang('about.heading-15')</p>
+            <div class="j-about-grid">
+                <div class="j-about-block">
+                    <h3>@lang('about.block_1_title')</h3>
+                    <p>@lang('about.block_1_text')</p>
+                </div>
+                <div class="j-about-block">
+                    <h3>@lang('about.block_2_title')</h3>
+                    <p>@lang('about.block_2_text')</p>
+                </div>
+                <div class="j-about-block">
+                    <h3>@lang('about.block_3_title')</h3>
+                    <p>@lang('about.block_3_text')</p>
+                </div>
+                <div class="j-about-block">
+                    <h3>@lang('about.block_4_title')</h3>
+                    <p>@lang('about.block_4_text_1')</p>
+                    <p>@lang('about.block_4_text_2')</p>
+                </div>
+            </div>
         </section>
 
-        <!-- Why Choose -->
-        <section class="about-section">
-            <h2>@lang('about.heading-16')</h2>
-            <p>@lang('about.heading-17')</p>
+        {{-- ================= WHY READERS STAY ================= --}}
+        <section class="j-about-card reveal">
+            <span class="j-section-label">@lang('about.why_label')</span>
+            <h2 class="j-about-heading">@lang('about.why_heading')</h2>
+            <p class="j-about-lead-text">@lang('about.why_lead')</p>
 
-            <ul class="feature-list">
-                <li>@lang('about.Access promotions you wont find anywhere else')</li>
-                <li>@lang('about.Tailored deals based on your preferences.')</li>
-                <li>@lang('about.Stay ahead with the latest and most up-to-date coupons.')</li>
-                <li>@lang('about. Connect with fellow savers, share tips, and celebrate your successes.')</li>
+            <ul class="j-feature-list">
+                <li>
+                    <span class="check"><i class="bi bi-check-lg"></i></span>
+                    @lang('about.why_point_1')
+                </li>
+                <li>
+                    <span class="check"><i class="bi bi-check-lg"></i></span>
+                    @lang('about.why_point_2')
+                </li>
+                <li>
+                    <span class="check"><i class="bi bi-check-lg"></i></span>
+                    @lang('about.why_point_3')
+                </li>
+                <li>
+                    <span class="check"><i class="bi bi-check-lg"></i></span>
+                    @lang('about.why_point_4')
+                </li>
             </ul>
         </section>
 
-        <!-- Stats Section -->
-        <div class="stats-section">
-            <div class="container">
-                <h2 style="color: white; border: none; justify-content: center; text-shadow: 1px 1px 3px rgba(0,0,0,0.3);">
-                    Our Impact in Numbers
-                </h2>
-                <p style="color: rgba(255,255,255,0.95); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
-                    Join thousands of satisfied users who trust{{config('app.name')}} for their savings journey
-                </p>
-                <div class="stats-grid">
-                    <div class="stat-item">
-                        <div class="stat-number" data-count="10000">10,000+</div>
-                        <div class="stat-label">Active Users</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-number" data-count="5000">5,000+</div>
-                        <div class="stat-label">Exclusive Deals</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-number" data-count="1000">$1M+</div>
-                        <div class="stat-label">Total Savings</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-number" data-count="200">200+</div>
-                        <div class="stat-label">Partner Stores</div>
-                    </div>
-                </div>
+        {{-- ================= STATS ================= --}}
+        <section class="j-stats-section reveal">
+            <div class="text-center mb-4">
+                <span class="j-section-label" style="color: rgba(255,255,255,.7);">@lang('about.stats_label')</span>
+                <h2 class="j-stats-heading">@lang('about.stats_heading')</h2>
+                <p class="j-stats-sub">@lang('about.stats_lead')</p>
             </div>
-        </div>
 
-        <!-- Our Values -->
-        <section class="about-section">
-            <h2>Our Core Values</h2>
-            <div class="values-grid">
-                <div class="value-card">
-                    <i class="fas fa-hand-holding-usd"></i>
-                    <h4>Maximum Savings</h4>
-                    <p>We're committed to helping you save as much as possible on every purchase</p>
+            <div class="j-stats-grid">
+                <div class="j-stat">
+                    <div class="j-stat-num" data-count="10000">10,000+</div>
+                    <div class="j-stat-label">@lang('about.stat_1_label')</div>
                 </div>
-                <div class="value-card">
-                    <i class="fas fa-shield-alt"></i>
-                    <h4>Trust & Reliability</h4>
-                    <p>All our deals are verified and updated regularly to ensure they work</p>
+                <div class="j-stat">
+                    <div class="j-stat-num" data-count="5000">5,000+</div>
+                    <div class="j-stat-label">@lang('about.stat_2_label')</div>
                 </div>
-                <div class="value-card">
-                    <i class="fas fa-users"></i>
-                    <h4>Community First</h4>
-                    <p>We believe in building a community of smart shoppers who help each other save</p>
+                <div class="j-stat">
+                    <div class="j-stat-num" data-count="1000">1M+</div>
+                    <div class="j-stat-label">@lang('about.stat_3_label')</div>
                 </div>
-                <div class="value-card">
-                    <i class="fas fa-rocket"></i>
-                    <h4>Innovation</h4>
-                    <p>Constantly improving our platform to provide the best user experience</p>
+                <div class="j-stat">
+                    <div class="j-stat-num" data-count="200">200+</div>
+                    <div class="j-stat-label">@lang('about.stat_4_label')</div>
                 </div>
             </div>
         </section>
 
+        {{-- ================= VALUES ================= --}}
+        <section class="j-about-card reveal">
+            <span class="j-section-label">@lang('about.values_label')</span>
+            <h2 class="j-about-heading">@lang('about.values_heading')</h2>
 
-
-        <!-- CTA Section -->
-        <div class="cta-section">
-            <h3>Ready to Start Saving?</h3>
-            <p>Join thousands of smart shoppers who trust{{config('app.name')}} for the best deals and discounts</p>
-            <div class="cta-buttons">
-                <a href="{{ route('stores.index',['lang' => app()->getLocale()]) }}" class="cta-btn primary">
-                    <i class="fas fa-store me-2"></i>Explore Stores
-                </a>
-                <a href="{{ route('coupons.index',['lang' => app()->getLocale()]) }}" class="cta-btn secondary">
-                    <i class="fas fa-tag me-2"></i>View All Coupons
-                </a>
+            <div class="row g-4 mt-2">
+                <div class="col-12 col-sm-6 col-lg-3 reveal">
+                    <div class="j-value-card">
+                        <div class="j-value-icon"><i class="bi bi-heart"></i></div>
+                        <h4>@lang('about.value_1_title')</h4>
+                        <p>@lang('about.value_1_text')</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 reveal">
+                    <div class="j-value-card">
+                        <div class="j-value-icon"><i class="bi bi-shield-check"></i></div>
+                        <h4>@lang('about.value_2_title')</h4>
+                        <p>@lang('about.value_2_text')</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 reveal">
+                    <div class="j-value-card">
+                        <div class="j-value-icon"><i class="bi bi-people"></i></div>
+                        <h4>@lang('about.value_3_title')</h4>
+                        <p>@lang('about.value_3_text')</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 reveal">
+                    <div class="j-value-card">
+                        <div class="j-value-icon"><i class="bi bi-lightbulb"></i></div>
+                        <h4>@lang('about.value_4_title')</h4>
+                        <p>@lang('about.value_4_text')</p>
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
+
+        {{-- ================= CTA ================= --}}
+        <section class="j-cta-section reveal">
+            <div class="j-cta-inner">
+                <span class="j-section-label">@lang('about.cta_label')</span>
+                <h3>@lang('about.cta_heading')</h3>
+                <p>@lang('about.cta_lead')</p>
+                <div class="j-cta-buttons">
+                    <a href="{{ route('blogs.index', ['lang' => app()->getLocale()]) }}" class="btn-primary-custom">
+                        <i class="bi bi-book"></i> @lang('about.cta_btn_stories')
+                    </a>
+                    <a href="{{ route('category.index', ['lang' => app()->getLocale()]) }}" class="btn-outline-custom">
+                        <i class="bi bi-grid-3x3-gap"></i> @lang('about.cta_btn_topics')
+                    </a>
+                </div>
+            </div>
+        </section>
+
     </div>
-</div>
+</main>
 @endsection
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Animate stats counter
-        const statNumbers = document.querySelectorAll('.stat-number');
+document.addEventListener('DOMContentLoaded', function () {
 
-        const animateValue = (element, start, end, duration) => {
-            let startTimestamp = null;
-            const step = (timestamp) => {
-                if (!startTimestamp) startTimestamp = timestamp;
-                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-                const value = Math.floor(progress * (end - start) + start);
-                element.textContent = value.toLocaleString() + (element.getAttribute('data-count') > 1000 ? '+' : '');
-                if (progress < 1) {
-                    window.requestAnimationFrame(step);
-                }
-            };
-            window.requestAnimationFrame(step);
+    /* ---------- Animated stat counters ---------- */
+    const statNumbers = document.querySelectorAll('.j-stat-num');
+
+    const animateValue = (element, start, end, duration) => {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            const value = Math.floor(progress * (end - start) + start);
+            element.textContent = value.toLocaleString() + '+';
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            } else {
+                element.textContent = element.getAttribute('data-final') || (value.toLocaleString() + '+');
+            }
         };
+        window.requestAnimationFrame(step);
+    };
 
-        // Intersection Observer for stats animation
-        const statsObserver = new IntersectionObserver((entries) => {
+    statNumbers.forEach(stat => {
+        stat.setAttribute('data-final', stat.textContent.trim());
+
+        const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    const element = entry.target;
-                    const finalValue = parseInt(element.getAttribute('data-count'));
-                    animateValue(element, 0, finalValue, 2000);
-                    statsObserver.unobserve(element);
+                    const target = parseInt(entry.target.getAttribute('data-count'));
+                    if (!isNaN(target)) animateValue(entry.target, 0, target, 1800);
+                    observer.unobserve(entry.target);
                 }
             });
         }, { threshold: 0.5 });
 
-        statNumbers.forEach(stat => {
-            statsObserver.observe(stat);
-        });
-
-        // Intersection Observer for sections
-        const sections = document.querySelectorAll('.about-section');
-        const sectionObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
-            });
-        }, { threshold: 0.1 });
-
-        sections.forEach(section => {
-            sectionObserver.observe(section);
-        });
-
-        // Intersection Observer for cards
-        const cards = document.querySelectorAll('.mission-card, .vision-card, .value-card');
-        const cardObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
-            });
-        }, { threshold: 0.2 });
-
-        cards.forEach(card => {
-            card.style.opacity = '0';
-            card.style.transform = 'translateY(30px)';
-            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-            cardObserver.observe(card);
-        });
-
-        // Intersection Observer for content
-        const aboutContent = document.querySelector('.about-content');
-        const ctaSection = document.querySelector('.cta-section');
-        const contentObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                }
-            });
-        }, { threshold: 0.1 });
-
-        if (aboutContent) contentObserver.observe(aboutContent);
-        if (ctaSection) contentObserver.observe(ctaSection);
-
-        // Add ripple effect to buttons
-        const buttons = document.querySelectorAll('.cta-btn');
-        buttons.forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                const rect = this.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-
-                const ripple = document.createElement('span');
-                ripple.style.left = x + 'px';
-                ripple.style.top = y + 'px';
-                ripple.classList.add('ripple');
-                this.appendChild(ripple);
-
-                setTimeout(() => ripple.remove(), 600);
-            });
-        });
-
-        // Add CSS for ripple effect
-        const style = document.createElement('style');
-        style.textContent = `
-            .ripple {
-                position: absolute;
-                background: rgba(255, 255, 255, 0.7);
-                border-radius: 50%;
-                transform: scale(0);
-                animation: ripple 0.6s linear;
-                pointer-events: none;
-                z-index: 1;
-            }
-
-            @keyframes ripple {
-                to {
-                    transform: scale(4);
-                    opacity: 0;
-                }
-            }
-
-            .cta-btn {
-                position: relative;
-                overflow: hidden;
-            }
-        `;
-        document.head.appendChild(style);
+        observer.observe(stat);
     });
+
+    /* ---------- Reveal on scroll (fallback) ---------- */
+    if ('IntersectionObserver' in window && !document.querySelector('.reveal.in')) {
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+        document.querySelectorAll('.reveal').forEach((el, i) => {
+            el.style.transitionDelay = (i % 4) * 60 + 'ms';
+            revealObserver.observe(el);
+        });
+    }
+});
 </script>
 @endpush

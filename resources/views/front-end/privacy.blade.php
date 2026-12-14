@@ -1,260 +1,320 @@
 @extends('layouts.master')
-@section('title', 'Privacy Policy')
-@section('description', 'Read our privacy policy to understand how we handle your data and protect your privacy.')
-@section('keywords', 'privacy, policy, data protection')
-@section('author', 'John Doe')
+
+@section('title', __('privacy.title') . ' | ' . config('app.name'))
+@section('description', __('privacy.meta_description'))
+@section('keywords', 'privacy policy, data protection, cookies, ' . config('app.name'))
+@section('author', config('app.name'))
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/privacy.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/privacy.css') }}">
 @endpush
 
 @section('content')
-<!-- Privacy Header -->
-<div class="privacy-header">
-    <div class="container">
-        <div class="privacy-header-content">
-            <h1>Privacy Policy</h1>
-            <p class="lead">Your privacy is important to us. Learn how we protect and handle your data.</p>
-            <div class="last-updated">
-                <i class="fas fa-calendar-alt me-2"></i>Last updated on {{ now()->format('F d, Y') }}
+<main class="journal-privacy">
+
+    {{-- ================= HEADER ================= --}}
+    <header class="j-legal-header">
+        <div class="container text-center position-relative">
+            <span class="j-section-label">@lang('privacy.eyebrow')</span>
+            <h1>@lang('privacy.title')</h1>
+            <p class="j-legal-lead">@lang('privacy.lead')</p>
+
+            <div class="j-updated-pill">
+                <i class="bi bi-calendar3"></i>
+                @lang('privacy.last_updated', ['date' => now()->format('F d, Y')])
             </div>
         </div>
-    </div>
-</div>
+    </header>
 
-<!-- Main Content -->
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <!-- Main Policy Card -->
-            <div class="card policy-card">
-                <!-- Card Header -->
-                <div class="card-header policy-card-header">
-                    <i class="fas fa-shield-alt policy-icon"></i>
-                    <h2>Your Data Protection & Privacy</h2>
+    <div class="container pb-5">
+
+        {{-- ================= BREADCRUMB ================= --}}
+        <nav aria-label="breadcrumb" class="reveal">
+            <ol class="j-breadcrumb">
+                <li>
+                    <a href="{{ url(app()->getLocale().'/') }}">
+                        <i class="bi bi-house-door"></i> @lang('nav.home')
+                    </a>
+                </li>
+                <li class="sep">/</li>
+                <li class="current" aria-current="page">@lang('privacy.title')</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4 g-lg-5">
+
+            {{-- ================= STICKY TOC (Desktop) ================= --}}
+            <aside class="col-lg-3 d-none d-lg-block reveal">
+                <div class="j-toc" id="policyToc">
+                    <span class="j-toc-label">@lang('privacy.toc_title')</span>
+                    <nav class="j-toc-nav">
+                        <a href="#sec-collect"    class="j-toc-link active">@lang('privacy.toc_collect')</a>
+                        <a href="#sec-use"        class="j-toc-link">@lang('privacy.toc_use')</a>
+                        <a href="#sec-security"   class="j-toc-link">@lang('privacy.toc_security')</a>
+                        <a href="#sec-cookies"    class="j-toc-link">@lang('privacy.toc_cookies')</a>
+                        <a href="#sec-thirdparty" class="j-toc-link">@lang('privacy.toc_thirdparty')</a>
+                        <a href="#sec-updates"    class="j-toc-link">@lang('privacy.toc_updates')</a>
+                        <a href="#sec-contact"    class="j-toc-link">@lang('privacy.toc_contact')</a>
+                    </nav>
                 </div>
+            </aside>
 
-                <!-- Card Body -->
-                <div class="card-body policy-card-body">
-                    <!-- Information Alert -->
-                    <div class="alert policy-alert">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-info-circle me-3"></i>
-                            <div>
-                                <strong>Transparency Matters:</strong> This policy explains how we collect, use, and protect your information in clear, simple terms.
-                            </div>
+            {{-- ================= MAIN CONTENT ================= --}}
+            <div class="col-12 col-lg-9">
+
+                <article class="j-policy-card reveal">
+
+                    {{-- Card Head --}}
+                    <div class="j-policy-card-head">
+                        <div class="j-policy-shield">
+                            <i class="bi bi-shield-lock"></i>
                         </div>
+                        <h2>@lang('privacy.card_title')</h2>
                     </div>
 
-                    <!-- Policy Sections -->
-                    <div class="privacy-content">
-                        <!-- Information Collection -->
-                        <div class="policy-section">
-                            <div class="section-header">
-                                <div class="section-icon primary">
-                                    <i class="fas fa-database"></i>
-                                </div>
-                                <h3 class="section-title">Information We Collect</h3>
-                            </div>
-                            <div class="section-content">
-                                <p>We collect information that helps us provide better services and improve your experience. This includes:</p>
-                                <ul>
-                                    <li><strong>Personal Information:</strong> Name, email address, and contact details when you register or contact us</li>
-                                    <li><strong>Usage Data:</strong> How you interact with our website, pages visited, and features used</li>
-                                    <li><strong>Technical Information:</strong> Browser type, device information, and IP address for security purposes</li>
-                                    <li><strong>Communication Data:</strong> Messages, feedback, and inquiries you send to us</li>
-                                </ul>
-                                <p>We only collect information that's necessary to provide our services and enhance your experience.</p>
-                            </div>
-                        </div>
-
-                        <!-- Information Usage -->
-                        <div class="policy-section">
-                            <div class="section-header">
-                                <div class="section-icon success">
-                                    <i class="fas fa-cogs"></i>
-                                </div>
-                                <h3 class="section-title">How We Use Your Information</h3>
-                            </div>
-                            <div class="section-content">
-                                <p>Your information helps us deliver excellent service and improve our platform. We use it to:</p>
-                                <ul>
-                                    <li>Respond to your inquiries and provide personalized customer support</li>
-                                    <li>Process transactions and deliver the services you request</li>
-                                    <li>Improve our website functionality and user experience</li>
-                                    <li>Send important updates about our services (you can opt-out anytime)</li>
-                                    <li>Protect against fraud and ensure platform security</li>
-                                    <li>Analyze usage patterns to enhance our offerings</li>
-                                </ul>
-                                <p class="highlight-text">We do not and will never sell your personal information to third parties.</p>
-                            </div>
-                        </div>
-
-                        <!-- Data Security -->
-                        <div class="policy-section">
-                            <div class="section-header">
-                                <div class="section-icon warning">
-                                    <i class="fas fa-lock"></i>
-                                </div>
-                                <h3 class="section-title">Data Security & Protection</h3>
-                            </div>
-                            <div class="section-content">
-                                <p>We take your data security seriously and implement robust measures to protect it:</p>
-                                <ul>
-                                    <li><strong>Encryption:</strong> All sensitive data is encrypted during transmission and storage</li>
-                                    <li><strong>Secure Servers:</strong> Your information is stored on protected servers with limited access</li>
-                                    <li><strong>Access Controls:</strong> Strict internal policies control who can access your data</li>
-                                    <li><strong>Regular Audits:</strong> We conduct security assessments to maintain protection standards</li>
-                                    <li><strong>Employee Training:</strong> Our team is trained in data protection best practices</li>
-                                </ul>
-                                <p>While we implement industry-standard security measures, no method of transmission over the internet is 100% secure. We recommend using strong passwords and keeping your login information confidential.</p>
-                            </div>
-                        </div>
-
-                        <!-- Cookies -->
-                        <div class="policy-section">
-                            <div class="section-header">
-                                <div class="section-icon info">
-                                    <i class="fas fa-cookie-bite"></i>
-                                </div>
-                                <h3 class="section-title">Cookies & Tracking Technologies</h3>
-                            </div>
-                            <div class="section-content">
-                                <p>We use cookies and similar technologies to enhance your browsing experience:</p>
-                                <ul>
-                                    <li><strong>Essential Cookies:</strong> Required for the website to function properly</li>
-                                    <li><strong>Performance Cookies:</strong> Help us understand how visitors use our site</li>
-                                    <li><strong>Functional Cookies:</strong> Remember your preferences and settings</li>
-                                    <li><strong>Analytics Cookies:</strong> Provide insights to improve our services</li>
-                                </ul>
-                                <p>You can manage cookie preferences through your browser settings. However, disabling essential cookies may affect website functionality.</p>
-                            </div>
-                        </div>
-
-                        <!-- Third-Party Links -->
-                        <div class="policy-section">
-                            <div class="section-header">
-                                <div class="section-icon danger">
-                                    <i class="fas fa-external-link-alt"></i>
-                                </div>
-                                <h3 class="section-title">Third-Party Links & Services</h3>
-                            </div>
-                            <div class="section-content">
-                                <p>Our website may contain links to external sites and services. Important notes:</p>
-                                <ul>
-                                    <li>We carefully select our partners but cannot control their privacy practices</li>
-                                    <li>External sites have their own privacy policies we don't control</li>
-                                    <li>We're not responsible for content or practices of linked websites</li>
-                                    <li>We recommend reviewing third-party privacy policies before sharing information</li>
-                                </ul>
-                                <p>When you leave our site through these links, our privacy policy no longer applies to your activities on those external sites.</p>
-                            </div>
-                        </div>
-
-                        <!-- Policy Updates -->
-                        <div class="policy-section">
-                            <div class="section-header">
-                                <div class="section-icon secondary">
-                                    <i class="fas fa-sync-alt"></i>
-                                </div>
-                                <h3 class="section-title">Policy Updates & Changes</h3>
-                            </div>
-                            <div class="section-content">
-                                <p>We may update this privacy policy to reflect changes in our practices or legal requirements:</p>
-                                <ul>
-                                    <li>Significant changes will be notified via email or prominent website notice</li>
-                                    <li>Continued use of our services after changes constitutes acceptance</li>
-                                    <li>We maintain version history of all policy updates</li>
-                                    <li>The "Last Updated" date at the top indicates the latest revision</li>
-                                </ul>
-                                <p>We encourage you to review this policy periodically to stay informed about how we're protecting your information.</p>
-                            </div>
-                        </div>
-
-                        <!-- Contact Section -->
-                        <div class="contact-section">
-                            <div class="section-header">
-                                <div class="section-icon primary">
-                                    <i class="fas fa-envelope"></i>
-                                </div>
-                                <h3 class="section-title">Questions & Contact Information</h3>
-                            </div>
-                            <div class="section-content">
-                                <p>We're committed to being transparent about our privacy practices. If you have questions or concerns:</p>
-                                <ul>
-                                    <li><strong>Email:</strong> <a href="mailto:contact@codencoupons.com" class="contact-email">contact@codencoupons.com</a></li>
-                                    <li><strong>Data Protection Officer:</strong> John Smith</li>
-                                    <li><strong>Mail:</strong> 123 Privacy Lane, Data City, DC 12345</li>
-                                    <li><strong>Response Time:</strong> We aim to respond within 48 hours</li>
-                                </ul>
-                                <p>You have the right to access, correct, or delete your personal information. Contact us to exercise these rights.</p>
-                            </div>
-                        </div>
+                    {{-- Transparency Alert --}}
+                    <div class="j-policy-alert">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <p>
+                            <strong>@lang('privacy.alert_title')</strong>
+                            @lang('privacy.alert_text')
+                        </p>
                     </div>
 
-                    <!-- Back to Home Button -->
-                    <div class="text-center mt-5">
-                        <a href="{{ url(app()->getLocale() . '/') }}" class="back-btn">
-                            <i class="fas fa-arrow-left me-2"></i> Return to Homepage
+                    {{-- 1. Information We Collect --}}
+                    <section class="j-policy-section" id="sec-collect">
+                        <div class="j-sec-head">
+                            <div class="j-sec-icon">
+                                <i class="bi bi-database"></i>
+                            </div>
+                            <h3>@lang('privacy.sec1_title')</h3>
+                        </div>
+                        <div class="j-sec-body">
+                            <p>@lang('privacy.sec1_intro')</p>
+                            <ul class="j-policy-list">
+                                <li><strong>@lang('privacy.sec1_li_1_t')</strong> @lang('privacy.sec1_li_1_d')</li>
+                                <li><strong>@lang('privacy.sec1_li_2_t')</strong> @lang('privacy.sec1_li_2_d')</li>
+                                <li><strong>@lang('privacy.sec1_li_3_t')</strong> @lang('privacy.sec1_li_3_d')</li>
+                                <li><strong>@lang('privacy.sec1_li_4_t')</strong> @lang('privacy.sec1_li_4_d')</li>
+                            </ul>
+                            <p class="mb-0">@lang('privacy.sec1_outro')</p>
+                        </div>
+                    </section>
+
+                    {{-- 2. How We Use It --}}
+                    <section class="j-policy-section" id="sec-use">
+                        <div class="j-sec-head">
+                            <div class="j-sec-icon j-sec-icon-forest">
+                                <i class="bi bi-sliders"></i>
+                            </div>
+                            <h3>@lang('privacy.sec2_title')</h3>
+                        </div>
+                        <div class="j-sec-body">
+                            <p>@lang('privacy.sec2_intro')</p>
+                            <ul class="j-policy-list">
+                                <li>@lang('privacy.sec2_li_1')</li>
+                                <li>@lang('privacy.sec2_li_2')</li>
+                                <li>@lang('privacy.sec2_li_3')</li>
+                                <li>@lang('privacy.sec2_li_4')</li>
+                                <li>@lang('privacy.sec2_li_5')</li>
+                                <li>@lang('privacy.sec2_li_6')</li>
+                            </ul>
+                            <p class="j-highlight-text mb-0">
+                                <i class="bi bi-check2-circle me-1"></i> @lang('privacy.sec2_highlight')
+                            </p>
+                        </div>
+                    </section>
+
+                    {{-- 3. Data Security --}}
+                    <section class="j-policy-section" id="sec-security">
+                        <div class="j-sec-head">
+                            <div class="j-sec-icon">
+                                <i class="bi bi-lock"></i>
+                            </div>
+                            <h3>@lang('privacy.sec3_title')</h3>
+                        </div>
+                        <div class="j-sec-body">
+                            <p>@lang('privacy.sec3_intro')</p>
+                            <ul class="j-policy-list">
+                                <li><strong>@lang('privacy.sec3_li_1_t')</strong> @lang('privacy.sec3_li_1_d')</li>
+                                <li><strong>@lang('privacy.sec3_li_2_t')</strong> @lang('privacy.sec3_li_2_d')</li>
+                                <li><strong>@lang('privacy.sec3_li_3_t')</strong> @lang('privacy.sec3_li_3_d')</li>
+                                <li><strong>@lang('privacy.sec3_li_4_t')</strong> @lang('privacy.sec3_li_4_d')</li>
+                                <li><strong>@lang('privacy.sec3_li_5_t')</strong> @lang('privacy.sec3_li_5_d')</li>
+                            </ul>
+                            <p class="mb-0">@lang('privacy.sec3_outro')</p>
+                        </div>
+                    </section>
+
+                    {{-- 4. Cookies --}}
+                    <section class="j-policy-section" id="sec-cookies">
+                        <div class="j-sec-head">
+                            <div class="j-sec-icon j-sec-icon-forest">
+                                <i class="bi bi-cookie"></i>
+                            </div>
+                            <h3>@lang('privacy.sec4_title')</h3>
+                        </div>
+                        <div class="j-sec-body">
+                            <p>@lang('privacy.sec4_intro')</p>
+                            <ul class="j-policy-list">
+                                <li><strong>@lang('privacy.sec4_li_1_t')</strong> @lang('privacy.sec4_li_1_d')</li>
+                                <li><strong>@lang('privacy.sec4_li_2_t')</strong> @lang('privacy.sec4_li_2_d')</li>
+                                <li><strong>@lang('privacy.sec4_li_3_t')</strong> @lang('privacy.sec4_li_3_d')</li>
+                                <li><strong>@lang('privacy.sec4_li_4_t')</strong> @lang('privacy.sec4_li_4_d')</li>
+                            </ul>
+                            <p class="mb-0">@lang('privacy.sec4_outro')</p>
+                        </div>
+                    </section>
+
+                    {{-- 5. Third-Party Links --}}
+                    <section class="j-policy-section" id="sec-thirdparty">
+                        <div class="j-sec-head">
+                            <div class="j-sec-icon">
+                                <i class="bi bi-box-arrow-up-right"></i>
+                            </div>
+                            <h3>@lang('privacy.sec5_title')</h3>
+                        </div>
+                        <div class="j-sec-body">
+                            <p>@lang('privacy.sec5_intro')</p>
+                            <ul class="j-policy-list">
+                                <li>@lang('privacy.sec5_li_1')</li>
+                                <li>@lang('privacy.sec5_li_2')</li>
+                                <li>@lang('privacy.sec5_li_3')</li>
+                                <li>@lang('privacy.sec5_li_4')</li>
+                            </ul>
+                            <p class="mb-0">@lang('privacy.sec5_outro')</p>
+                        </div>
+                    </section>
+
+                    {{-- 6. Policy Updates --}}
+                    <section class="j-policy-section" id="sec-updates">
+                        <div class="j-sec-head">
+                            <div class="j-sec-icon j-sec-icon-forest">
+                                <i class="bi bi-arrow-repeat"></i>
+                            </div>
+                            <h3>@lang('privacy.sec6_title')</h3>
+                        </div>
+                        <div class="j-sec-body">
+                            <p>@lang('privacy.sec6_intro')</p>
+                            <ul class="j-policy-list">
+                                <li>@lang('privacy.sec6_li_1')</li>
+                                <li>@lang('privacy.sec6_li_2')</li>
+                                <li>@lang('privacy.sec6_li_3')</li>
+                                <li>@lang('privacy.sec6_li_4')</li>
+                            </ul>
+                            <p class="mb-0">@lang('privacy.sec6_outro')</p>
+                        </div>
+                    </section>
+
+                    {{-- 7. Contact --}}
+                    <section class="j-policy-section j-policy-contact mb-0" id="sec-contact">
+                        <div class="j-sec-head">
+                            <div class="j-sec-icon">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+                            <h3>@lang('privacy.sec7_title')</h3>
+                        </div>
+                        <div class="j-sec-body">
+                            <p>@lang('privacy.sec7_intro')</p>
+                            <ul class="j-policy-list">
+                                <li>
+                                    <strong>@lang('privacy.sec7_li_1_t')</strong>
+                                    <a href="mailto:@lang('privacy.sec7_li_1_d')" class="j-contact-link">
+                                        @lang('privacy.sec7_li_1_d')
+                                    </a>
+                                </li>
+                                <li><strong>@lang('privacy.sec7_li_2_t')</strong> @lang('privacy.sec7_li_2_d')</li>
+                                <li><strong>@lang('privacy.sec7_li_3_t')</strong> @lang('privacy.sec7_li_3_d')</li>
+                                <li><strong>@lang('privacy.sec7_li_4_t')</strong> @lang('privacy.sec7_li_4_d')</li>
+                            </ul>
+                            <p class="mb-0">@lang('privacy.sec7_outro')</p>
+                        </div>
+                    </section>
+
+                    {{-- Back to Home --}}
+                    <div class="j-policy-footer">
+                        <a href="{{ url(app()->getLocale() . '/') }}" class="btn-outline-custom">
+                            <i class="bi bi-arrow-left"></i> @lang('privacy.back_home')
                         </a>
                     </div>
-                </div>
+
+                </article>
             </div>
         </div>
     </div>
-</div>
+</main>
 @endsection
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Add smooth animations to sections
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
+document.addEventListener('DOMContentLoaded', function () {
 
-        const observer = new IntersectionObserver((entries) => {
+    /* ---------- Reveal on scroll (fallback) ---------- */
+    if ('IntersectionObserver' in window && !document.querySelector('.reveal.in')) {
+        const revealObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
+                    entry.target.classList.add('in');
+                    revealObserver.unobserve(entry.target);
                 }
             });
-        }, observerOptions);
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
 
-        // Observe all policy sections
-        document.querySelectorAll('.policy-section').forEach(section => {
-            section.style.opacity = '0';
-            section.style.transform = 'translateY(30px)';
-            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-            observer.observe(section);
+        document.querySelectorAll('.reveal').forEach((el, i) => {
+            el.style.transitionDelay = (i % 4) * 60 + 'ms';
+            revealObserver.observe(el);
         });
+    }
 
-        // Smooth scroll for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
+    /* ---------- Sticky TOC active-link highlighting ---------- */
+    const tocLinks = document.querySelectorAll('.j-toc-link');
+    const sections = Array.from(tocLinks).map(link => {
+        const id = link.getAttribute('href');
+        return document.querySelector(id);
+    }).filter(Boolean);
+
+    if (sections.length && 'IntersectionObserver' in window) {
+        const tocObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = '#' + entry.target.id;
+                    tocLinks.forEach(l => {
+                        l.classList.toggle('active', l.getAttribute('href') === id);
                     });
                 }
             });
+        }, {
+            rootMargin: '-20% 0px -65% 0px',
+            threshold: 0
         });
 
-        // Add click animation to back button
-        const backBtn = document.querySelector('.back-btn');
-        if (backBtn) {
-            backBtn.addEventListener('click', function(e) {
-                this.style.transform = 'scale(0.95)';
-                setTimeout(() => {
-                    this.style.transform = '';
-                }, 150);
-            });
-        }
+        sections.forEach(sec => tocObserver.observe(sec));
+    }
+
+    /* ---------- Smooth scroll for TOC links ---------- */
+    tocLinks.forEach(link => {
+        link.addEventListener('click', function (e) {
+            const target = document.querySelector(this.getAttribute('href'));
+            if (!target) return;
+            e.preventDefault();
+            const offset = 90; // sticky navbar offset
+            const y = target.getBoundingClientRect().top + window.scrollY - offset;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+        });
     });
+
+    /* ---------- Back button subtle tap ---------- */
+    const backBtn = document.querySelector('.j-policy-footer .btn-outline-custom');
+    if (backBtn) {
+        backBtn.addEventListener('mousedown', function () {
+            this.style.transform = 'scale(0.97)';
+        });
+        ['mouseup', 'mouseleave'].forEach(evt => {
+            backBtn.addEventListener(evt, function () {
+                this.style.transform = '';
+            });
+        });
+    }
+});
 </script>
 @endpush

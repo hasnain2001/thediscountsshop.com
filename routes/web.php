@@ -19,7 +19,6 @@ use App\Http\Middleware\Localization;
     Route::get('/privacy', function () { return view('front-end.privacy'); })->name('privacy');
     Route::get('/terms', function () { return view('front-end.terms'); })->name('terms');
     Route::get('/about', function () { return view('front-end.about'); })->name('about');
-    Route::get('/contributors', function () { return view('front-end.contributors'); })->name('contributors');
     Route::get('/contact',[ContactController::class, 'index'])->name('contact');
 
         });
@@ -37,6 +36,7 @@ use App\Http\Middleware\Localization;
             Route::get('{lang?}/blog', 'blog')->name('blogs.index');
             Route::get('/blog/{slug}',function($slug) {return app(HomeController::class)->blog_detail('en', $slug, request());})->name('blog.detail');
             Route::get('/{lang}/blog/{slug}', 'blog_detail')->name('blog-details.withLang');
+            Route::get('{lang?}/contributors', 'contributors')->name('contributors');
         });
     });
 

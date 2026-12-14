@@ -1,181 +1,279 @@
 @extends('layouts.master')
 
-@section('title', 'Contact Us')
-@section('description', 'Get in touch with us for any inquiries or support.')
-@section('keywords', 'contact, support, inquiries')
-@section('author', 'John Doe')
+@section('title', __('contact.title') . ' | ' . config('app.name'))
+@section('description', __('contact.meta_description'))
+@section('keywords', 'contact, support, inquiries, editorial, ' . config('app.name'))
+@section('author', config('app.name'))
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/contact.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/contact.css') }}">
 @endpush
 
 @section('content')
-<!-- Contact Header -->
-<div class="contact-header">
-    <div class="container">
-        <div class="contact-header-content">
-            <h1>@lang('contact.h1')</h1>
-            <p class="lead">@lang('contact.p1')</p>
+<main class="journal-contact">
+
+    {{-- ================= HEADER ================= --}}
+    <header class="j-contact-header">
+        <div class="container text-center position-relative">
+            <span class="j-section-label">@lang('contact.eyebrow')</span>
+            <h1>@lang('contact.title')</h1>
+            <p class="j-contact-lead">@lang('contact.lead')</p>
         </div>
-    </div>
-</div>
+    </header>
 
-<!-- Contact Form Section -->
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <!-- Success Message -->
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>
-                    {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
+    <div class="container pb-5">
 
-            <!-- Error Messages -->
-            @if($errors->any())
-                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                    <i class="fas fa-exclamation-triangle me-2"></i>
-                    <strong>Please fix the following errors:</strong>
-                    <ul class="mb-0 mt-2">
+        {{-- ================= BREADCRUMB ================= --}}
+        <nav aria-label="breadcrumb" class="reveal">
+            <ol class="j-breadcrumb">
+                <li>
+                    <a href="{{ url(app()->getLocale().'/') }}">
+                        <i class="bi bi-house-door"></i> @lang('nav.home')
+                    </a>
+                </li>
+                <li class="sep">/</li>
+                <li class="current" aria-current="page">@lang('nav.contact')</li>
+            </ol>
+        </nav>
+
+        {{-- ================= ALERTS ================= --}}
+        @if(session('success'))
+            <div class="j-alert j-alert-success alert-dismissible fade show reveal" role="alert">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>{{ session('success') }}</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="j-alert j-alert-danger alert-dismissible fade show reveal" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div>
+                    <strong>@lang('contact.errors_heading')</strong>
+                    <ul class="mb-0 mt-1 ps-3">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
-            @endif
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
 
-            <div class="card contact-card border-0">
-                <div class="card-header bg-success text-white py-4">
-                    <h1 class="h3 mb-0 text-center">@lang('contact.h1')</h1>
-                </div>
-                <div class="card-body p-4 p-md-5">
-                    <p class="text-muted text-center mb-4">@lang('contact.p1')</p>
+        {{-- ================= MAIN GRID ================= --}}
+        <div class="row g-4 g-lg-5 align-items-start">
 
-                    <form action="{{ route('contact.store') }}" method="POST">
+            {{-- LEFT: FORM CARD --}}
+            <div class="col-lg-7 reveal">
+                <div class="j-contact-card">
+
+                    <div class="j-contact-card-head">
+                        <span class="j-section-label">@lang('contact.form_label')</span>
+                        <h2 class="j-contact-heading">@lang('contact.form_heading')</h2>
+                        <p class="j-contact-sub">@lang('contact.form_lead')</p>
+                    </div>
+
+                    <form action="{{ route('contact.store') }}" method="POST" id="contactForm" novalidate>
                         @csrf
-                        <div class="row mb-4">
-                            <div class="col-md-6 mb-3 mb-md-0">
-                                <label for="name" class="form-label">@lang('contact.Name') *</label>
-                                <input type="text" class="form-control py-3 @error('name') is-invalid @enderror"
-                                       id="name" name="name" value="{{ old('name') }}" required
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="name" class="j-form-label">
+                                    @lang('contact.Name') <span class="req">*</span>
+                                </label>
+                                <input type="text"
+                                       class="j-form-input @error('name') is-invalid @enderror"
+                                       id="name"
+                                       name="name"
+                                       value="{{ old('name') }}"
+                                       required
                                        placeholder="@lang('contact.Your name')">
                                 @error('name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    <div class="j-invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
+
                             <div class="col-md-6">
-                                <label for="email" class="form-label">@lang('contact.Email') *</label>
-                                <input type="email" class="form-control py-3 @error('email') is-invalid @enderror"
-                                       id="email" name="email" value="{{ old('email') }}" required
-                                       placeholder="your.email@example.com">
+                                <label for="email" class="j-form-label">
+                                    @lang('contact.Email') <span class="req">*</span>
+                                </label>
+                                <input type="email"
+                                       class="j-form-input @error('email') is-invalid @enderror"
+                                       id="email"
+                                       name="email"
+                                       value="{{ old('email') }}"
+                                       required
+                                       placeholder="you@example.com">
                                 @error('email')
-                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    <div class="j-invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                        </div>
 
-                        <div class="mb-4">
-                            <label for="subject" class="form-label">Subject</label>
-                            <input type="text" class="form-control py-3 @error('subject') is-invalid @enderror"
-                                   id="subject" name="subject" value="{{ old('subject') }}"
-                                   placeholder="@lang('contact.Subject placeholder')">
-                            @error('subject')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                            <div class="col-12">
+                                <label for="subject" class="j-form-label">
+                                    @lang('contact.Subject')
+                                </label>
+                                <input type="text"
+                                       class="j-form-input @error('subject') is-invalid @enderror"
+                                       id="subject"
+                                       name="subject"
+                                       value="{{ old('subject') }}"
+                                       placeholder="@lang('contact.Subject placeholder')">
+                                @error('subject')
+                                    <div class="j-invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                        <div class="mb-4">
-                            <label for="message" class="form-label">@lang('contact.Message') *</label>
-                            <textarea class="form-control py-3 @error('message') is-invalid @enderror"
-                                      id="message" name="message" rows="6" required
-                                      placeholder="@lang('contact.Message placeholder')">{{ old('message') }}</textarea>
-                            @error('message')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                            <div class="col-12">
+                                <label for="message" class="j-form-label">
+                                    @lang('contact.Message') <span class="req">*</span>
+                                </label>
+                                <textarea class="j-form-input j-form-textarea @error('message') is-invalid @enderror"
+                                          id="message"
+                                          name="message"
+                                          rows="6"
+                                          required
+                                          placeholder="@lang('contact.Message placeholder')">{{ old('message') }}</textarea>
+                                @error('message')
+                                    <div class="j-invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-submit btn-lg text-white py-3">
-                                <i class="fas fa-paper-plane me-2"></i> @lang('contact.Send Message')
-                            </button>
+                            <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2">
+                                <small class="j-privacy-note">
+                                    <i class="bi bi-shield-check"></i> @lang('contact.Privacy note')
+                                </small>
+
+                                <button type="submit" class="btn-primary-custom j-submit-btn">
+                                    <i class="bi bi-send"></i>
+                                    <span class="btn-label">@lang('contact.Send Message')</span>
+                                </button>
+                            </div>
                         </div>
                     </form>
+
                 </div>
             </div>
 
-            <!-- Contact Information Cards -->
-            <div class="row mt-5">
-                <div class="col-md-4 mb-4 mb-md-0">
-                    <div class="card info-card h-100 border-0">
-                        <div class="card-body text-center">
-                            <i class="fas fa-map-marker-alt mb-3"></i>
-                            <h5 class="card-title">@lang('contact.Our Location')</h5>
-                            <p class="card-text text-muted">300 <br>City, Country 12345</p>
-                        </div>
+            {{-- RIGHT: CONTACT INFO SIDEBAR --}}
+            <aside class="col-lg-5 reveal">
+                <div class="j-contact-side-head">
+                    <span class="j-section-label">@lang('contact.info_label')</span>
+                    <h2 class="j-contact-heading">@lang('contact.info_heading')</h2>
+                    <p class="j-contact-sub">@lang('contact.info_lead')</p>
+                </div>
+
+                {{-- Location --}}
+                <div class="j-info-card">
+                    <div class="j-info-icon">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <div>
+                        <h4 class="j-info-title">@lang('contact.Our Location')</h4>
+                        <p class="j-info-text">
+                            @lang('contact.location_line_1')<br>
+                            @lang('contact.location_line_2')
+                        </p>
                     </div>
                 </div>
-                <div class="col-md-4 mb-4 mb-md-0">
-                    <div class="card info-card h-100 border-0">
-                        <div class="card-body text-center">
-                            <i class="fas fa-phone-alt mb-3"></i>
-                            <h5 class="card-title">@lang('contact.Call Us')</h5>
-                            {{-- <p class="card-text text-muted">+1 (123) 456-7890<br>+1 (098) 765-4321</p> --}}
-                        </div>
+
+                {{-- Call --}}
+                <div class="j-info-card">
+                    <div class="j-info-icon j-info-icon-forest">
+                        <i class="bi bi-telephone"></i>
+                    </div>
+                    <div>
+                        <h4 class="j-info-title">@lang('contact.Call Us')</h4>
+                        <p class="j-info-text">
+                            @lang('contact.phone_line_1')<br>
+                            @lang('contact.phone_line_2')
+                        </p>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="card info-card h-100 border-0">
-                        <div class="card-body text-center">
-                            <i class="fas fa-envelope mb-3"></i>
-                            <h5 class="card-title">@lang('contact.email us')</h5>
-                            <p class="card-text text-muted">contact@thediscountsshop.com<br>support@thediscountsshop.com</p>
-                        </div>
+
+                {{-- Email --}}
+                <div class="j-info-card">
+                    <div class="j-info-icon">
+                        <i class="bi bi-envelope"></i>
+                    </div>
+                    <div>
+                        <h4 class="j-info-title">@lang('contact.email us')</h4>
+                        <p class="j-info-text">
+                            <a href="mailto:@lang('contact.email_primary')" class="j-info-link">
+                                @lang('contact.email_primary')
+                            </a>
+                            <br>
+                            <a href="mailto:@lang('contact.email_support')" class="j-info-link">
+                                @lang('contact.email_support')
+                            </a>
+                        </p>
                     </div>
                 </div>
-            </div>
+
+                {{-- Response time --}}
+                <div class="j-info-card j-info-card-highlight">
+                    <div class="j-info-icon j-info-icon-forest">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div>
+                        <h4 class="j-info-title">@lang('contact.Response time')</h4>
+                        <p class="j-info-text">@lang('contact.response_text')</p>
+                    </div>
+                </div>
+            </aside>
+
         </div>
     </div>
-</div>
+</main>
 @endsection
 
 @push('scripts')
 <script>
-    // Form validation and enhancement
-    document.addEventListener('DOMContentLoaded', function() {
-        const form = document.querySelector('form');
-        const inputs = form.querySelectorAll('input, textarea');
+document.addEventListener('DOMContentLoaded', function () {
 
-        // Add focus effects
-        inputs.forEach(input => {
-            input.addEventListener('focus', function() {
-                this.parentElement.classList.add('focused');
-            });
+    const form = document.getElementById('contactForm');
+    if (!form) return;
 
-            input.addEventListener('blur', function() {
-                if (!this.value) {
-                    this.parentElement.classList.remove('focused');
+    /* ---------- Form submit loading state ---------- */
+    form.addEventListener('submit', function () {
+        const btn = this.querySelector('button[type="submit"]');
+        if (!btn || btn.disabled) return;
+
+        const label = btn.querySelector('.btn-label');
+        const icon  = btn.querySelector('i');
+
+        btn.disabled = true;
+        if (icon) {
+            icon.className = 'bi bi-arrow-repeat j-spin';
+        }
+        if (label) {
+            label.textContent = @json(__('contact.Sending'));
+        }
+    });
+
+    /* ---------- Input focus highlight ---------- */
+    const inputs = form.querySelectorAll('.j-form-input');
+    inputs.forEach(input => {
+        input.addEventListener('focus', () => input.parentElement.classList.add('is-focused'));
+        input.addEventListener('blur',  () => input.parentElement.classList.remove('is-focused'));
+    });
+
+    /* ---------- Reveal on scroll (fallback if journal.js not loaded) ---------- */
+    if ('IntersectionObserver' in window && !document.querySelector('.reveal.in')) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in');
+                    observer.unobserve(entry.target);
                 }
             });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+        document.querySelectorAll('.reveal').forEach((el, i) => {
+            el.style.transitionDelay = (i % 4) * 60 + 'ms';
+            observer.observe(el);
         });
-
-        // Form submission enhancement
-        form.addEventListener('submit', function(e) {
-            const submitBtn = this.querySelector('button[type="submit"]');
-            const originalText = submitBtn.innerHTML;
-
-            // Show loading state
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Sending...';
-            submitBtn.disabled = true;
-
-            // Re-enable after 5 seconds if still processing (fallback)
-            setTimeout(() => {
-                submitBtn.innerHTML = originalText;
-                submitBtn.disabled = false;
-            }, 5000);
-        });
-    });
+    }
+});
 </script>
 @endpush

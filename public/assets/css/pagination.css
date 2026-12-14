@@ -1,29 +1,116 @@
-/* ---------- Pagination (Custom Theme) ---------- */
-.pagination {
-    gap: 0.35rem;
+/* ============================================================
+   JOURNAL — Custom Pagination
+   ============================================================ */
+
+.j-pagination-wrapper {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
 }
-.page-item .page-link {
-    border-radius: 8px !important;
-    border: 1px solid var(--line);
+
+/* ---------- Info Text (Left Side) ---------- */
+.j-pagination-info {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+.j-pagination-info span {
+    font-weight: 600;
     color: var(--ink);
     background: var(--surface);
-    padding: 0.5rem 0.85rem;
-    font-weight: 500;
-    transition: all 0.2s;
+    border: 1px solid var(--line);
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    margin: 0 0.15rem;
 }
-.page-item .page-link:hover {
+
+/* ---------- Page Numbers (Right Side) ---------- */
+.j-pagination {
+    gap: 0.4rem;
+    display: flex;
+    align-items: center;
+}
+
+/* Base Item Style (Applies to numbers and arrows) */
+.j-pagination .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px !important; /* Perfect squircle */
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 2px 6px rgba(28, 26, 23, 0.02);
+}
+
+/* Icons inside arrows */
+.j-pagination .page-link i {
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+/* Hover State */
+.j-pagination .page-item:not(.disabled):not(.active) .page-link:hover {
     background: var(--paper);
     color: var(--terracotta);
     border-color: var(--terracotta);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(192, 81, 47, 0.12);
 }
-.page-item.active .page-link {
+
+/* Active State (Current Page) */
+.j-pagination .page-item.active .page-link {
     background: var(--terracotta);
     border-color: var(--terracotta);
     color: #fff;
+    font-weight: 600;
+    box-shadow: 0 6px 16px rgba(192, 81, 47, 0.25);
+    transform: translateY(-1px);
 }
-.page-item.disabled .page-link {
+
+/* Disabled State (Prev/Next at limits) */
+.j-pagination .page-item.disabled .page-link {
     background: var(--paper);
     color: var(--muted);
-    border-color: var(--line);
-    opacity: 0.6;
+    border-color: transparent;
+    opacity: 0.4;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+/* Three dots separator */
+.j-pagination .page-link.dots {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+/* ---------- Mobile Buttons ---------- */
+.j-page-btn {
+    padding: 0.75rem 1.25rem;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.j-page-btn:hover:not(.disabled) {
+    background: var(--paper);
+    color: var(--terracotta);
+    border-color: var(--terracotta);
+    text-decoration: none;
+}
+.j-page-btn.disabled {
+    opacity: 0.4;
+    background: var(--paper);
+    cursor: not-allowed;
 }

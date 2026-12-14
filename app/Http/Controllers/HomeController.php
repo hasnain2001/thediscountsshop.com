@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use App\Models\Coupon;
 use App\Models\language;
 use App\Models\Slider;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -321,6 +322,22 @@ class HomeController extends Controller
             ->take(5)
             ->get();
         return view('front-end.coupon_detail', compact('coupon', 'relatedcoupon'));
+    }
+    public function contributors($lang = 'en')
+    {
+        app()->setLocale($lang);
+
+        // Fetch the language, or default to English
+        $language = language::where('code', $lang)->firstOr(function () {
+            abort(404, 'Language not found');
+        });
+
+        // Filter blogs by language_id and status
+        $contributors = User::where('role', 'user')
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+            return view('front-end.contributors', compact('contributors'));
     }
 
 }
