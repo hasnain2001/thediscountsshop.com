@@ -1,0 +1,25 @@
+ /* Pagination */
+    .pagination-custom .page-link {
+        border: none;
+        color: var(--accent-navy);
+        font-weight: 500;
+        border-radius: 10px;
+        margin: 0 4px;
+        transition: all 0.3s ease;
+        background: transparent;
+    }
+
+    .pagination-custom .page-link:hover {
+        background: var(--primary-gradient);
+        color: var(--white);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-medium);
+    }
+
+    .pagination-custom .page-item.active .page-link {
+        background: var(--primary-gradient);
+        color: var(--white);
+        border: none;
+        box-shadow: var(--primary-glow);
+        transform: translateY(-2px);
+    }
