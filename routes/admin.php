@@ -23,7 +23,6 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
         Route::get('/reports', 'reports')->name('reports');
     });
 
-    Route::resource('/notifications', NotificationController::class)->names('notifications');
     Route::resource('/messages', MessageController::class)->names('messages');
     Route::resource('/language', LanguageController::class)->names('language');
 

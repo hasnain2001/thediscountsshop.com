@@ -54,11 +54,11 @@ class HomeController extends Controller
         }
         // Filter stores by language_id
         $stores = Store::where('status', 1)
-    ->withCount('coupons')
-    ->where('language_id', $language->id)
-    ->distinct()
-    ->orderBy('created_at','desc')
-    ->paginate(40);
+            ->withCount('coupons')
+            ->where('language_id', $language->id)
+            ->distinct()
+            ->orderBy('created_at','desc')
+            ->paginate(40);
 
         return view('front-end.stores', compact('stores'));
     }
@@ -191,23 +191,39 @@ class HomeController extends Controller
         return view('front-end.category_detail', compact('category','relatedblogs','stores'));
     }
 
-    public function blog($lang = 'en')
+    public function blog(Request $request, $lang = 'en')
     {
         app()->setLocale($lang);
 
         // Fetch the language, or default to English
-        $language = language::where('code', $lang)->firstOr(function () {
+        $language = Language::where('code', $lang)->firstOr(function () {
             abort(404, 'Language not found');
         });
-        $blogs = Blog::with('language')
+
+        // Base query
+        $query = Blog::with(['language', 'category', 'user'])
             ->where('language_id', $language->id)
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
-        return view('front-end.blog', compact('blogs'));
+            ->where('status', 1);
+
+        // Apply Category Filter
+        if ($request->has('category') && $request->category != '') {
+            $query->whereHas('category', function ($q) use ($request) {
+                $q->where('slug', $request->category);
+            });
+        }
+
+        // Fetch Blogs (paginate 9 so it forms a perfect 3x3 grid)
+        $blogs = $query->orderBy('created_at', 'desc')->paginate(9)->withQueryString();
+
+        // Fetch Categories for the filter pills
+        $categories = Category::where('status', 1)
+            ->limit(12)
+            ->get();
+
+        return view('front-end.blog', compact('blogs', 'categories'));
     }
 
-
-        public function blog_detail($lang = 'en', $slug, Request $request)
+    public function blog_detail($lang = 'en', $slug, Request $request)
     {
        app()->setLocale($lang);
        $language = language::where('code', $lang)->firstOr(function () {

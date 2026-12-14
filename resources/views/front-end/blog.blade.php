@@ -1,167 +1,131 @@
 @extends('layouts.master')
 
-@section('title', 'Latest Coupon & Shopping Tips Blog ' . date("Y") . ' | ' . config('app.name'))
-@section('description', 'Explore our amazing blogs and offers. Find the best products and services in one place.')
-@section('keywords', 'blogs, offers, products, services')
-@section('author', 'John Doe')
+@section('title', 'Latest Stories & Guides ' . date("Y") . ' | ' . config('app.name'))
+@section('description', 'Explore our latest stories, guides, and everyday inspirations.')
+@section('keywords', 'blogs, stories, guides, lifestyle')
+@section('author', config('app.name'))
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/blog.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/blog.css') }}">
 @endpush
 
 @section('content')
-<!-- Page Header -->
-<div class="page-header">
-    <div class="container">
-        <div class="page-header-content">
-            <h1>@lang('message.Our Blog')</h1>
-            <p class="lead">@lang('message.Discover the latest insights, tips, and news.') on {{ config('app.name') }}</p>
+<main class="journal-blog-page">
 
-            <!-- Blog Statistics -->
-            <div class="header-stats">
-                <div class="stat-item">
-                    <span class="stat-number">{{ $blogs->total() }}+</span>
-                    <span class="stat-label">Articles Published</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-number">{{ $uniqueAuthors ?? '10+' }}</span>
-                    <span class="stat-label">Expert Writers</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-number">{{ $currentYear = date('Y') }}</span>
-                    <span class="stat-label">Latest Updates</span>
-                </div>
-            </div>
+    <!-- ================= PAGE HEADER ================= -->
+    <header class="j-blog-header">
+        <div class="container text-center position-relative">
+            <span class="j-section-label">The Journal</span>
+            <h1 class="j-blog-title">@lang('message.Our Blog')</h1>
+            <p class="j-blog-lead">
+                @lang('message.Discover the latest insights, tips, and news.')
+            </p>
         </div>
-    </div>
-</div>
+    </header>
 
-<!-- Blog Content -->
-<div class="container py-4">
-    <div class="row g-4">
-        @foreach ($blogs as $blog)
-        <div class="col-12 col-md-6 col-lg-4">
-            <div class="blog-card h-100">
-                <a href="{{ route('blog.detail', ['slug' => $blog->slug]) }}" class="text-decoration-none">
-                    <div class="position-relative overflow-hidden">
-                        <img
-                            src="{{ $blog->image_url }}"
-                            alt="{{ $blog->name }}"
-                            class="card-img-top"
-                            loading="lazy"
-                            onerror="this.src='{{ asset('assets/img/no-image-found.png') }}'"
-                        >
-                        <span class="date-badge">
-                            {{ $blog->created_at->format('M d, Y') }}
-                        </span>
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">{{ $blog->name }}</h5>
-                        <p class="card-text">
-                            {{ Str::limit(strip_tags($blog->description), 100, '...') }}
-                        </p>
-                        <div class="author-info mt-auto">
-                            <div class="author-avatar">
-                                {{ substr($blog->user->name ?? 'A', 0, 1) }}
-                            </div>
-                            <span class="author-name">{{ $blog->user->name ?? 'Admin' }}</span>
-                        </div>
-                    </div>
+    <!-- ================= FILTERS & CONTENT ================= -->
+    <div class="container pb-5">
+        
+        <!-- Category Filter Pills -->
+        <div class="j-filter-wrap reveal">
+            <div class="j-filter-scroll">
+                <a href="{{ route('blogs.index', ['lang' => app()->getLocale()]) }}" 
+                   class="pill {{ !request('category') ? 'active' : '' }}">
+                    All Stories
                 </a>
+                @foreach($categories as $category)
+                    <a href="{{ route('blogs.index', ['lang' => app()->getLocale(), 'category' => $category->slug]) }}" 
+                       class="pill {{ request('category') == $category->slug ? 'active' : '' }}">
+                        {{ $category->name }}
+                    </a>
+                @endforeach
             </div>
         </div>
-        @endforeach
-    </div>
 
-    <!-- Pagination -->
-    @if ($blogs->hasPages())
-    <div class="d-flex justify-content-center mt-5">
-        {{ $blogs->links('pagination::bootstrap-5') }}
+        <!-- Blog Grid -->
+        <div class="row g-4 mt-2">
+            @forelse ($blogs as $blog)
+                <div class="col-12 col-md-6 col-lg-4 reveal">
+                    <a href="{{ route('blog.detail', ['slug' => $blog->slug]) }}" class="j-post-card">
+                        
+                        <!-- Image & Category Badge -->
+                        <div class="j-post-media">
+                            <img src="{{ $blog->image_url }}"
+                                 alt="{{ $blog->name }}"
+                                 loading="lazy"
+                                 onerror="this.src='{{ asset('assets/img/no-image-found.png') }}'">
+                            
+                            @if($blog->category)
+                                <span class="j-post-tag">{{ $blog->category->name }}</span>
+                            @endif
+                        </div>
+
+                        <!-- Content -->
+                        <div class="j-post-body">
+                            <div class="j-post-meta">
+                                <span><i class="bi bi-calendar3"></i> {{ $blog->created_at->format('M d, Y') }}</span>
+                                <span><i class="bi bi-clock"></i> {{ max(1, ceil(str_word_count(strip_tags($blog->description ?? '')) / 200)) }} min read</span>
+                            </div>
+                            
+                            <h3 class="j-post-title">{{ Str::limit($blog->name, 70) }}</h3>
+                            
+                            <p class="j-post-excerpt">
+                                {{ Str::limit(strip_tags($blog->description), 100, '...') }}
+                            </p>
+
+                            <!-- Author Info -->
+                            <div class="j-post-author">
+                                <span class="author-dot">{{ substr($blog->user->name ?? 'A', 0, 1) }}</span>
+                                <span class="author-name">{{ $blog->user->name ?? 'Admin' }}</span>
+                                <span class="j-post-link">Read <i class="bi bi-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            @empty
+                <!-- Empty State -->
+                <div class="col-12 text-center py-5 reveal">
+                    <div class="j-empty-state">
+                        <i class="bi bi-journal-x"></i>
+                        <h4>No stories found</h4>
+                        <p>We couldn't find any articles in this category yet.</p>
+                        <a href="{{ route('blogs.index', ['lang' => app()->getLocale()]) }}" class="btn-outline-custom mt-3">
+                            View all stories
+                        </a>
+                    </div>
+                </div>
+            @endforelse
+        </div>
+
+        <!-- Pagination -->
+        @if ($blogs->hasPages())
+            <div class="d-flex justify-content-center mt-5 reveal">
+                {{ $blogs->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
-    @endif
-</div>
+</main>
 @endsection
 
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Add scroll animation to header stats
-        const stats = document.querySelectorAll('.stat-number');
-
-        stats.forEach(stat => {
-            const currentText = stat.textContent;
-            const target = parseInt(currentText.replace('+', ''));
-
-            if (isNaN(target)) return;
-
-            let current = 0;
-            const increment = target / 30;
-            const duration = 1500;
-            const steps = 30;
-            const stepDuration = duration / steps;
-
-            const updateStat = () => {
-                if (current < target) {
-                    current += increment;
-                    stat.textContent = Math.ceil(current) + '+';
-                    setTimeout(updateStat, stepDuration);
-                } else {
-                    stat.textContent = currentText;
-                }
-            };
-
-            // Start animation when element is in viewport
+        // Intersection Observer for blog cards reveal
+        if ('IntersectionObserver' in window) {
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
-                        updateStat();
+                        entry.target.classList.add('in');
                         observer.unobserve(entry.target);
                     }
                 });
-            }, {
-                threshold: 0.5
-            });
+            }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
 
-            observer.observe(stat);
-        });
-
-        // Intersection Observer for blog cards
-        if ('IntersectionObserver' in window) {
-            const blogCards = document.querySelectorAll('.blog-card');
-            const cardObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.opacity = '1';
-                    }
-                });
-            }, {
-                threshold: 0.1
-            });
-
-            blogCards.forEach(card => {
-                cardObserver.observe(card);
+            document.querySelectorAll('.reveal').forEach((el, i) => {
+                el.style.transitionDelay = (i % 3) * 60 + 'ms';
+                observer.observe(el);
             });
         }
-
-        // Add hover effect to blog cards
-        const blogCards = document.querySelectorAll('.blog-card');
-        blogCards.forEach(card => {
-            card.addEventListener('mouseenter', function() {
-                this.style.zIndex = '10';
-            });
-
-            card.addEventListener('mouseleave', function() {
-                this.style.zIndex = '1';
-            });
-        });
-
-        // Image error handling
-        const blogImages = document.querySelectorAll('.card-img-top');
-        blogImages.forEach(img => {
-            img.addEventListener('error', function() {
-                this.src = '{{ asset("assets/img/no-image-found.png") }}';
-            });
-        });
     });
 </script>
 @endpush

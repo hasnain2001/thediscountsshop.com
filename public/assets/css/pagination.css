@@ -1,25 +1,29 @@
- /* Pagination */
-    .pagination-custom .page-link {
-        border: none;
-        color: var(--accent-navy);
-        font-weight: 500;
-        border-radius: 10px;
-        margin: 0 4px;
-        transition: all 0.3s ease;
-        background: transparent;
-    }
-
-    .pagination-custom .page-link:hover {
-        background: var(--primary-gradient);
-        color: var(--white);
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-medium);
-    }
-
-    .pagination-custom .page-item.active .page-link {
-        background: var(--primary-gradient);
-        color: var(--white);
-        border: none;
-        box-shadow: var(--primary-glow);
-        transform: translateY(-2px);
-    }
+/* ---------- Pagination (Custom Theme) ---------- */
+.pagination {
+    gap: 0.35rem;
+}
+.page-item .page-link {
+    border-radius: 8px !important;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    background: var(--surface);
+    padding: 0.5rem 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+.page-item .page-link:hover {
+    background: var(--paper);
+    color: var(--terracotta);
+    border-color: var(--terracotta);
+}
+.page-item.active .page-link {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: #fff;
+}
+.page-item.disabled .page-link {
+    background: var(--paper);
+    color: var(--muted);
+    border-color: var(--line);
+    opacity: 0.6;
+}
