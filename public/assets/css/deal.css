@@ -1,437 +1,711 @@
-   :root {
-        /* Enhanced Color Palette */
-        --accent-navy: #1F2D3D;
-        --accent-navy-light: #2A3B4F;
-        --accent-navy-dark: #141E2B;
+/* ============================================================
+   JOURNAL — Hot Deals Page
+   Uses tokens from journal.css (--paper, --ink, --muted, --line,
+   --terracotta, --forest, --surface, --shadow-sm, --shadow-md)
+   ============================================================ */
 
-        /* Neutral Grays */
-        --light-gray: #F8FAFC;
-        --medium-gray: #E2E8F0;
-        --dark-gray: #4A5568;
+/* ---------- Header ---------- */
+.j-deal-header {
+    padding: 5rem 0 3rem;
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    text-align: center;
+}
+.j-deal-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(var(--line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 70%);
+    mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 70%);
+    opacity: .55; pointer-events: none;
+}
+.j-deal-header .container { position: relative; z-index: 1; }
 
-        /* Text Colors */
-        --text-primary: #1A202C;
-        --text-secondary: #4A5568;
-        --text-light: #718096;
+.j-deal-header h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(2.3rem, 4.8vw, 3.3rem);
+    font-weight: 600;
+    letter-spacing: -.02em;
+    margin: .5rem 0 1rem;
+    color: var(--ink);
+    line-height: 1.15;
+}
+.j-deal-lead {
+    font-size: 1.08rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.65;
+}
 
-        /* Gradients */
-        --primary-gradient: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
-        --secondary-gradient: linear-gradient(135deg, var(--secondary-dark) 0%, var(--secondary-light) 100%);
-        --accent-gradient: linear-gradient(135deg, var(--accent-navy-dark) 0%, var(--accent-navy-light) 100%);
-        --light-gradient: linear-gradient(135deg, #F8FAFC 0%, #EDF2F7 100%);
+/* ---------- Breadcrumb ---------- */
+.j-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    list-style: none;
+    padding: .75rem 0 1.5rem;
+    margin: 0;
+    font-size: .85rem;
+    color: var(--muted);
+}
+.j-breadcrumb a {
+    color: var(--muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    transition: color .2s;
+}
+.j-breadcrumb a:hover { color: var(--terracotta); }
+.j-breadcrumb .sep { opacity: .4; }
+.j-breadcrumb .current { color: var(--ink); font-weight: 600; }
 
-        /* Shadows & Glows */
-        --shadow-light: 0 4px 20px rgba(0, 0, 0, 0.08);
-        --shadow-medium: 0 8px 30px rgba(0, 0, 0, 0.12);
-        --shadow-heavy: 0 15px 40px rgba(0, 0, 0, 0.2);
-        --primary-glow: 0 0 25px rgba(44, 166, 164, 0.5);
-        --secondary-glow: 0 0 25px rgba(123, 192, 67, 0.5);
+/* ============================================================
+   FILTER BAR (Category + Store dropdowns)
+   ⚠ NO overflow: hidden here — that was clipping the dropdown!
+   ============================================================ */
+.j-deal-filterbar {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 20;
+}
+
+.j-filterbar-main {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    flex-wrap: wrap;
+    padding: 1rem 1.25rem;
+}
+
+.j-filterbar-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--forest);
+    white-space: nowrap;
+}
+.j-filterbar-label i { font-size: .9rem; }
+
+.j-filterbar-controls {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    flex: 1;
+}
+
+/* ---------- Dropdown trigger ---------- */
+.j-filter-dropdown {
+    position: relative;
+}
+
+.j-filter-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .6rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: .88rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all .2s ease;
+    white-space: nowrap;
+}
+.j-filter-trigger:hover,
+.j-filter-trigger[aria-expanded="true"] {
+    border-color: var(--terracotta);
+    color: var(--terracotta);
+}
+.j-filter-trigger > i:first-child {
+    color: var(--muted);
+    font-size: .85rem;
+    transition: color .2s ease;
+}
+.j-filter-trigger:hover > i:first-child,
+.j-filter-trigger[aria-expanded="true"] > i:first-child {
+    color: var(--terracotta);
+}
+.j-trigger-chevron {
+    font-size: .65rem;
+    opacity: .55;
+    transition: transform .25s ease;
+    margin-left: .15rem;
+}
+.j-filter-trigger[aria-expanded="true"] .j-trigger-chevron {
+    transform: rotate(180deg);
+}
+
+/* ---------- Dropdown menu (positioned absolute — never clipped) ---------- */
+.j-filter-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 1055;              /* above navbar, cards, everything */
+    display: none;              /* closed by default */
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: .4rem;
+    background: var(--surface);
+    box-shadow: 0 16px 40px rgba(28, 26, 23, .18);
+    min-width: 260px;
+    margin: 0;
+    max-height: 360px;
+    overflow-y: auto;
+    list-style: none;
+}
+.j-filter-menu-wide { min-width: 300px; }
+
+/* Open state (our JS adds .show) */
+.j-filter-menu.show {
+    display: block;
+    animation: filterMenuIn .18s cubic-bezier(.16, 1, .3, 1);
+}
+
+@keyframes filterMenuIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Slim scrollbar */
+.j-filter-menu::-webkit-scrollbar { width: 6px; }
+.j-filter-menu::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 100px;
+}
+.j-filter-menu::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* ---------- Dropdown options ---------- */
+.j-filter-option {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .55rem .7rem;
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: .87rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all .15s ease;
+}
+.j-filter-option:hover {
+    background: rgba(192, 81, 47, .07);
+    color: var(--terracotta);
+    text-decoration: none;
+}
+.j-filter-option > i {
+    color: var(--muted);
+    font-size: .82rem;
+    flex-shrink: 0;
+    transition: color .15s ease;
+}
+.j-filter-option:hover > i { color: var(--terracotta); }
+
+.j-filter-option.is-active {
+    background: rgba(192, 81, 47, .1);
+    color: var(--terracotta);
+    font-weight: 600;
+}
+.j-filter-option.is-active > i { color: var(--terracotta); }
+
+.j-option-count {
+    margin-left: auto;
+    padding: .08rem .45rem;
+    border-radius: 100px;
+    background: rgba(128, 128, 128, .1);
+    font-size: .7rem;
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1.3;
+    transition: background .15s ease, color .15s ease;
+}
+.j-filter-option.is-active .j-option-count,
+.j-filter-option:hover .j-option-count {
+    background: rgba(192, 81, 47, .15);
+    color: var(--terracotta);
+}
+
+.j-filter-divider {
+    height: 1px;
+    background: var(--line);
+    margin: .35rem .25rem;
+    list-style: none;
+    padding: 0;
+}
+
+/* ---------- Results counter ---------- */
+.j-filterbar-count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .35rem;
+    margin-left: auto;
+    white-space: nowrap;
+}
+.j-count-num {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+}
+.j-count-label {
+    font-size: .8rem;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+/* ---------- Active filter chips ---------- */
+.j-active-filters {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    padding: .85rem 1.25rem;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: 0 0 16px 16px;
+}
+.j-active-label {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--muted);
+}
+.j-active-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .75rem;
+    border-radius: 100px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: .82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all .2s ease;
+}
+.j-active-chip:hover {
+    border-color: var(--terracotta);
+    color: var(--terracotta);
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+.j-active-chip i:first-child {
+    color: var(--terracotta);
+    font-size: .72rem;
+}
+.j-active-chip i:last-child {
+    color: var(--muted);
+    font-size: .68rem;
+    margin-left: .15rem;
+    transition: color .2s;
+}
+.j-active-chip:hover i:last-child { color: var(--terracotta); }
+
+.j-active-clear {
+    margin-left: auto;
+    padding: .4rem .85rem;
+    border-radius: 100px;
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color .2s;
+}
+.j-active-clear:hover {
+    color: var(--terracotta);
+    text-decoration: none;
+}
+
+/* ============================================================
+   DEAL CARDS
+   ============================================================ */
+.j-deal-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+    position: relative;
+    transition: transform .3s cubic-bezier(.16, 1, .3, 1),
+                box-shadow .3s ease,
+                border-color .3s ease;
+}
+.j-deal-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+    border-color: transparent;
+}
+
+/* Top accent line on hover */
+.j-deal-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--terracotta);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .4s cubic-bezier(.16, 1, .3, 1);
+    z-index: 3;
+}
+.j-deal-card:hover::before { transform: scaleX(1); }
+
+/* Featured badge */
+.j-deal-badge {
+    position: absolute;
+    top: .85rem;
+    left: .85rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .32rem .8rem;
+    background: var(--terracotta);
+    color: #fff;
+    border-radius: 100px;
+    font-size: .66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    box-shadow: 0 4px 12px rgba(192, 81, 47, .35);
+}
+
+/* Media */
+.j-deal-media {
+    height: 190px;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    padding: 1.25rem;
+}
+.j-deal-media img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform .5s cubic-bezier(.16, 1, .3, 1);
+}
+.j-deal-card:hover .j-deal-media img {
+    transform: scale(1.06);
+}
+.j-deal-media > i {
+    font-size: 2.2rem;
+    color: var(--terracotta);
+}
+
+/* Body */
+.j-deal-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.3rem 1.35rem 1.4rem;
+}
+
+.j-deal-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+    margin: 0 0 .5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.j-deal-desc {
+    font-size: .87rem;
+    color: var(--muted);
+    line-height: 1.55;
+    margin: 0 0 .9rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Category chip */
+.j-deal-category-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    align-self: flex-start;
+    padding: .25rem .65rem;
+    background: rgba(47, 91, 79, .09);
+    color: var(--forest);
+    border-radius: 100px;
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    text-decoration: none;
+    margin-bottom: .9rem;
+    transition: all .2s ease;
+}
+.j-deal-category-chip:hover {
+    background: var(--forest);
+    color: #fff;
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+.j-deal-category-chip i { font-size: .72rem; }
+
+.j-deal-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    font-size: .78rem;
+    color: var(--muted);
+    padding-top: .85rem;
+    margin-bottom: 1rem;
+    border-top: 1px solid var(--line);
+    margin-top: auto;
+}
+.j-deal-expiry,
+.j-deal-usage {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+}
+.j-deal-expiry i { color: var(--terracotta); }
+.j-deal-usage i { color: var(--forest); }
+
+/* Actions */
+.j-deal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.j-btn-primary,
+.j-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    width: 100%;
+    padding: .75rem 1rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: .86rem;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+.j-btn-primary {
+    border: none;
+    background: var(--terracotta);
+    color: #fff;
+}
+.j-btn-primary:hover {
+    background: #A84425;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(192, 81, 47, .3);
+}
+[data-theme="dark"] .j-btn-primary:hover { background: #C96A45; }
+.j-btn-primary i { font-size: .85rem; transition: transform .2s; }
+.j-btn-primary:hover i { transform: translate(2px, -2px); }
+
+.j-btn-outline {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink);
+}
+.j-btn-outline:hover {
+    background: var(--paper);
+    color: var(--terracotta);
+    border-color: var(--terracotta);
+    transform: translateY(-2px);
+}
+
+/* ============================================================
+   Empty State
+   ============================================================ */
+.j-empty-state {
+    padding: 4rem 1.5rem;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    border-radius: 20px;
+}
+.j-empty-icon {
+    width: 68px; height: 68px;
+    border-radius: 18px;
+    background: var(--paper);
+    color: var(--terracotta);
+    display: grid;
+    place-items: center;
+    font-size: 1.8rem;
+    margin: 0 auto 1.35rem;
+    box-shadow: var(--shadow-sm);
+}
+.j-empty-state h4 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 .55rem;
+}
+.j-empty-state p {
+    color: var(--muted);
+    font-size: .95rem;
+    line-height: 1.65;
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+/* ============================================================
+   Pagination
+   ============================================================ */
+.j-pagination-wrapper {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.j-pagination-info {
+    font-size: .88rem;
+    color: var(--muted);
+}
+.j-pagination-info span {
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: .1rem .45rem;
+    border-radius: 6px;
+    margin: 0 .1rem;
+}
+.j-pagination-wrapper .pagination { gap: .4rem; margin: 0; }
+.j-pagination-wrapper .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 .65rem;
+    border-radius: 12px !important;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: .9rem;
+    font-weight: 500;
+    transition: all .25s cubic-bezier(.16, 1, .3, 1);
+}
+.j-pagination-wrapper .page-item:not(.disabled):not(.active) .page-link:hover {
+    background: var(--paper);
+    color: var(--terracotta);
+    border-color: var(--terracotta);
+    transform: translateY(-3px);
+}
+.j-pagination-wrapper .page-item.active .page-link {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(192, 81, 47, .25);
+}
+.j-pagination-wrapper .page-item.disabled .page-link {
+    background: var(--paper);
+    color: var(--muted);
+    border-color: transparent;
+    opacity: .45;
+}
+
+/* ---------- Reveal ---------- */
+.reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1);
+}
+.reveal.in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 991px) {
+    .j-deal-filterbar { padding: 0; }
+    .j-filterbar-main { padding: .85rem 1rem; }
+}
+
+@media (max-width: 767px) {
+    .j-deal-header { padding: 3.5rem 0 2rem; }
+    .j-deal-media { height: 160px; padding: 1rem; }
+    .j-deal-body { padding: 1.1rem 1.15rem 1.2rem; }
+    .j-deal-title { font-size: 1.05rem; }
+    .j-pagination-wrapper { justify-content: center; text-align: center; }
+
+    /* Filter bar stacking */
+    .j-filterbar-label { display: none; }
+    .j-filterbar-controls {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
     }
-
-    /* Animations */
-    @keyframes float {
-        0%, 100% { transform: translateX(0) translateY(0); }
-        50% { transform: translateX(-100px) translateY(-100px); }
+    .j-filter-dropdown,
+    .j-filter-trigger { width: 100%; }
+    .j-filter-trigger { justify-content: space-between; }
+    .j-filter-menu,
+    .j-filter-menu-wide {
+        width: 100%;
+        min-width: 0;
     }
-
-    @keyframes gradientShift {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
+    .j-filterbar-count {
+        margin-left: 0;
+        padding-top: .25rem;
     }
-
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(30px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    /* Header Styles */
-    .deals-header {
-        background: var(--accent-gradient);
-        background-size: 300% 300%;
-        animation: gradientShift 8s ease infinite;
-        padding: 4rem 0;
-        margin-bottom: 2rem;
-        color: white;
+    .j-active-filters { padding: .75rem 1rem; }
+    .j-active-clear {
+        margin-left: 0;
+        width: 100%;
         text-align: center;
-        position: relative;
-        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--line);
     }
+}
 
-    .deals-header::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
-        animation: float 20s infinite linear;
+@media (max-width: 480px) {
+    .j-deal-header h1 { font-size: 2rem; }
+    .j-deal-media { height: 145px; }
+    .j-deal-meta { flex-direction: column; align-items: flex-start; gap: .4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
     }
-
-    .deals-header h1 {
-        font-size: clamp(2.5rem, 4vw, 3.5rem);
-        font-weight: 800;
-        margin-bottom: 1rem;
-        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
-        position: relative;
-        z-index: 2;
-        background: linear-gradient(135deg, #ffffff 0%, var(--primary-lighter) 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-
-    .deals-header .lead {
-        font-size: clamp(1rem, 2vw, 1.25rem);
-        opacity: 0.9;
-        max-width: 600px;
-        margin: 0 auto;
-        position: relative;
-        z-index: 2;
-        color: rgba(255, 255, 255, 0.95);
-    }
-
-    /* Category Filters */
-    .deal-categories {
-        background: var(--white);
-        padding: 2rem;
-        border-radius: 16px;
-        box-shadow: var(--shadow-light);
-        margin-bottom: 2rem;
-        animation: fadeInUp 0.8s ease-out;
-        border: 1px solid var(--medium-gray);
-    }
-
-    .deal-categories h5 {
-        color: var(--accent-navy);
-        font-weight: 700;
-        margin-bottom: 1.5rem;
-        font-size: 1.2rem;
-    }
-
-    .category-badge {
-        display: inline-block;
-        padding: 0.5rem 1.5rem;
-        margin: 0.3rem;
-        background: var(--light-gradient);
-        border: 2px solid var(--medium-gray);
-        border-radius: 30px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        color: var(--accent-navy);
-    }
-
-    .category-badge:hover {
-        background: var(--primary-gradient);
-        border-color: var(--primary);
-        color: var(--white);
-        transform: translateY(-3px);
-        box-shadow: var(--shadow-medium);
-    }
-
-    .category-badge.active {
-        background: var(--primary-gradient);
-        border-color: var(--primary);
-        color: var(--white);
-        transform: translateY(-2px);
-        box-shadow: var(--primary-glow);
-    }
-
-    /* Deal Cards */
-    .deal-card {
-        background: var(--white);
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow: var(--shadow-light);
-        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        position: relative;
-        border: 2px solid transparent;
-        animation: fadeInUp 0.6s ease-out forwards;
-        opacity: 0;
-    }
-
-    /* Stagger animation for cards */
-    .deal-card:nth-child(1) { animation-delay: 0.1s; }
-    .deal-card:nth-child(2) { animation-delay: 0.2s; }
-    .deal-card:nth-child(3) { animation-delay: 0.3s; }
-    .deal-card:nth-child(4) { animation-delay: 0.4s; }
-    .deal-card:nth-child(5) { animation-delay: 0.5s; }
-    .deal-card:nth-child(6) { animation-delay: 0.6s; }
-
-    .deal-card:hover {
-        transform: translateY(-8px);
-        box-shadow: var(--shadow-heavy);
-        border-color: var(--primary-light);
-    }
-
-    .deal-badge {
-        position: absolute;
-        top: 15px;
-        right: 15px;
-        background: var(--secondary-gradient);
-        background-size: 200% 200%;
-        animation: gradientShift 4s ease infinite;
-        color: var(--white);
-        padding: 0.3rem 1rem;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 700;
-        z-index: 2;
-        box-shadow: var(--secondary-glow);
-    }
-
-    .deal-image-container {
-        height: 180px;
-        overflow: hidden;
-        position: relative;
-        background: var(--light-gradient);
-    }
-
-    .deal-image {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        padding: 1.5rem;
-        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        filter: grayscale(0.1);
-    }
-
-    .deal-card:hover .deal-image {
-        transform: scale(1.1) rotate(1deg);
-        filter: grayscale(0);
-    }
-
-    .deal-content {
-        padding: 1.5rem;
-    }
-
-    .deal-title {
-        font-weight: 700;
-        color: var(--accent-navy);
-        margin-bottom: 0.8rem;
-        font-size: 1.2rem;
-        line-height: 1.3;
-        transition: color 0.3s ease;
-    }
-
-    .deal-card:hover .deal-title {
-        color: var(--primary);
-        background: var(--primary-gradient);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-
-    .deal-description {
-        color: var(--text-secondary);
-        font-size: 0.9rem;
-        margin-bottom: 1.2rem;
-        line-height: 1.5;
-    }
-
-    .deal-meta {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 1.5rem;
-        font-size: 0.85rem;
-        color: var(--text-light);
-    }
-
-    .deal-expiry, .deal-usage {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .deal-expiry i {
-        color: var(--primary);
-        transition: all 0.3s ease;
-    }
-
-    .deal-usage i {
-        color: var(--secondary);
-        transition: all 0.3s ease;
-    }
-
-    .deal-card:hover .deal-expiry i,
-    .deal-card:hover .deal-usage i {
-        transform: scale(1.2);
-    }
-
-    .view-deal-btn {
-        display: block;
-        width: 100%;
-        background: var(--primary-gradient);
-        color: var(--white);
-        text-align: center;
-        padding: 0.9rem;
-        border-radius: 10px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: all 0.3s ease;
-        margin-bottom: 0.8rem;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .view-deal-btn::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-        transition: left 0.5s;
-    }
-
-    .view-deal-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(30, 138, 136, 0.3);
-        color: var(--white);
-    }
-
-    .view-deal-btn:hover::before {
-        left: 100%;
-    }
-
-    .more-offers-btn {
-        display: block;
-        width: 100%;
-        background: transparent;
-        color: var(--accent-navy);
-        text-align: center;
-        padding: 0.8rem;
-        border-radius: 10px;
-        font-weight: 600;
-        text-decoration: none;
-        border: 2px solid var(--accent-navy);
-        transition: all 0.3s ease;
-    }
-
-    .more-offers-btn:hover {
-        background: var(--accent-navy);
-        color: var(--white);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(31, 45, 61, 0.2);
-    }
-
-    /* Pagination */
-    .pagination {
-        margin-top: 3rem;
-    }
-
-    .page-link {
-        color: var(--accent-navy);
-        border: 1px solid var(--medium-gray);
-        background: var(--white);
-        padding: 0.6rem 1.2rem;
-        border-radius: 8px;
-        margin: 0 0.25rem;
-        transition: all 0.3s ease;
-    }
-
-    .page-link:hover {
-        color: var(--white);
-        background: var(--primary-gradient);
-        border-color: var(--primary);
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-light);
-    }
-
-    .page-item.active .page-link {
-        background: var(--primary-gradient);
-        border-color: var(--primary);
-        color: var(--white);
-        box-shadow: var(--primary-glow);
-        transform: translateY(-2px);
-    }
-
-    /* Responsive Design */
-    @media (max-width: 768px) {
-        .deals-header {
-            padding: 3rem 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .deals-header h1 {
-            font-size: clamp(1.8rem, 5vw, 2.5rem);
-        }
-
-        .deals-header .lead {
-            font-size: 1rem;
-        }
-
-        .deal-categories {
-            padding: 1.5rem;
-        }
-
-        .category-badge {
-            padding: 0.4rem 1.2rem;
-            font-size: 0.9rem;
-            margin: 0.2rem;
-        }
-
-        .deal-image-container {
-            height: 160px;
-        }
-
-        .deal-content {
-            padding: 1.2rem;
-        }
-
-        .deal-title {
-            font-size: 1.1rem;
-        }
-    }
-
-    @media (max-width: 576px) {
-        .deals-header {
-            padding: 2.5rem 1rem;
-        }
-
-        .deal-categories {
-            padding: 1.2rem;
-        }
-
-        .deal-image-container {
-            height: 140px;
-        }
-
-        .deal-description {
-            font-size: 0.85rem;
-        }
-
-        .deal-meta {
-            flex-direction: column;
-            gap: 0.8rem;
-            align-items: flex-start;
-        }
-    }
-
-    /* Reduced motion support */
-    @media (prefers-reduced-motion: reduce) {
-        .deals-header,
-        .deal-card,
-        .deal-image,
-        .category-badge,
-        .view-deal-btn,
-        .more-offers-btn,
-        .page-link {
-            animation: none !important;
-            transition: none !important;
-        }
-
-        .deal-card:hover {
-            transform: none;
-        }
-    }
+    .reveal { opacity: 1; transform: none; }
+}

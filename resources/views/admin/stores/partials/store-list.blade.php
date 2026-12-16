@@ -1,38 +1,24 @@
 @foreach ($stores as $store)
 <tr id="store-row-{{ $store->id }}">
-    <!-- Checkbox -->
     <td class="text-center">
         <input type="checkbox" class="form-check-input select-checkbox" name="selected[]" value="{{ $store->id }}">
     </td>
 
-    <!-- Index -->
-    <td class="text-center">
-        <small class="text-muted">{{ $loop->iteration }}</small>
-    </td>
+    <td class="text-center"><small class="text-muted">{{ $loop->iteration }}</small></td>
 
-    <!-- Store ID -->
-    <td class="text-center">
-        <small class="fw-bold text-primary">#{{ $store->id }}</small>
-    </td>
+    <td class="text-center"><small class="fw-bold text-primary">#{{ $store->id }}</small></td>
 
-    <!-- Store Info (Name, Slug, Image) -->
     <td>
         <div class="d-flex align-items-center">
-            <!-- Image -->
             <div class="me-3">
                 <img src="{{ $store->image_url }}"
                      alt="{{ $store->name }}"
-                     class="store-image"
-                     width="50"
-                     height="50"
-                     loading="lazy"
+                     class="store-avatar" width="52" height="52" loading="lazy"
                      onerror="this.onerror=null;this.src='{{ asset('assets/img/no-image-found.png') }}'">
             </div>
-
-            <!-- Name & Slug -->
-            <div>
-                <h6 class="mb-1 store-name fw-semibold">{{ $store->name }}</h6>
-                <small class="text-muted d-block">
+            <div class="min-w-0">
+                <h6 class="mb-1 store-name fw-semibold text-truncate">{{ $store->name }}</h6>
+                <small class="text-muted d-block text-truncate">
                     <i class="mdi mdi-link-variant me-1"></i>{{ $store->slug }}
                 </small>
                 @if($store->user)
@@ -44,114 +30,76 @@
         </div>
     </td>
 
-    <!-- Category -->
     <td>
         @if($store->category)
-            <span class="badge bg-info text-white">
-                <i class="mdi mdi-tag-outline me-1"></i>{{ $store->category->name }}
-            </span>
+            <span class="pill pill-category"><i class="mdi mdi-tag-outline me-1"></i>{{ $store->category->name }}</span>
         @else
-            <span class="badge bg-light text-muted">N/A</span>
+            <span class="pill pill-empty">N/A</span>
         @endif
     </td>
 
-    <!-- Network -->
     <td>
         @if($store->network)
-            <span class="badge bg-secondary text-white">
-                <i class="mdi mdi-server-network me-1"></i>{{ $store->network->name }}
-            </span>
+            <span class="pill pill-network"><i class="mdi mdi-server-network me-1"></i>{{ $store->network->name }}</span>
         @else
-            <span class="badge bg-light text-muted">N/A</span>
+            <span class="pill pill-empty">N/A</span>
         @endif
     </td>
 
-    <!-- Language -->
     <td>
         @if($store->language)
-            <span class="badge bg-dark text-white">
-                <i class="mdi mdi-translate me-1"></i>{{ $store->language->name }}
-            </span>
+            <span class="pill pill-language"><i class="mdi mdi-translate me-1"></i>{{ $store->language->name }}</span>
         @else
-            <span class="badge bg-light text-muted">N/A</span>
+            <span class="pill pill-empty">N/A</span>
         @endif
     </td>
 
-    <!-- Status -->
     <td class="text-center">
         @if($store->status)
-            <span class="badge bg-success">
-                <i class="mdi mdi-check-circle-outline me-1"></i>Active
-            </span>
+            <span class="status-badge status-active"><span class="status-dot"></span>Active</span>
         @else
-            <span class="badge bg-danger">
-                <i class="mdi mdi-close-circle-outline me-1"></i>Inactive
-            </span>
+            <span class="status-badge status-inactive"><span class="status-dot"></span>Inactive</span>
         @endif
     </td>
 
-    <!-- Timeline -->
     <td>
         <div class="timeline-info">
             <small class="text-muted d-block">
                 <i class="mdi mdi-calendar-plus me-1"></i>
-                {{ $store->created_at->format('M d, Y') }}
+                {{ $store->created_at?->format('M d, Y') }}
             </small>
-
             @if ($store->updatedby)
                 <small class="text-info d-block">
                     <i class="mdi mdi-account-edit me-1"></i>
                     {{ $store->updatedby->name }}
                 </small>
             @endif
-
             <small class="text-muted d-block">
                 <i class="mdi mdi-calendar-refresh me-1"></i>
-                {{ $store->updated_at->format('M d, Y') }}
+                {{ $store->updated_at?->format('M d, Y') }}
             </small>
         </div>
     </td>
 
-    <!-- Actions -->
     <td class="text-center">
-        <div class="btn-group btn-group-sm" role="group">
-            <!-- Edit -->
+        <div class="btn-group btn-group-sm action-group" role="group">
             <a href="{{ route('admin.store.edit', $store->id) }}"
-               class="btn btn-outline-primary rounded-start"
-               data-bs-toggle="tooltip"
-               title="Edit Store">
-               <i class="mdi mdi-pencil-outline"></i>
+               class="btn btn-outline-primary" data-bs-toggle="tooltip" title="Edit Store">
+                <i class="mdi mdi-pencil-outline"></i>
             </a>
-
-            <!-- Admin View -->
             <a href="{{ route('admin.store.show', $store->id) }}"
-               class="btn btn-outline-success"
-               data-bs-toggle="tooltip"
-               title="View Coupons">
-               <i class="mdi mdi-tag-multiple-outline"></i>
+               class="btn btn-outline-success" data-bs-toggle="tooltip" title="View Coupons">
+                <i class="mdi mdi-tag-multiple-outline"></i>
             </a>
-
-            <!-- Front View -->
-            <a href="{{ route('store.detail', $store->slug) }}"
-               class="btn btn-outline-info"
-               target="_blank"
-               data-bs-toggle="tooltip"
-               title="Preview Store">
-               <i class="mdi mdi-eye-outline"></i>
+            <a href="{{ route('store.detail', $store->slug) }}" target="_blank"
+               class="btn btn-outline-info" data-bs-toggle="tooltip" title="Preview Store">
+                <i class="mdi mdi-eye-outline"></i>
             </a>
-
-            <!-- Delete -->
-            <form action="{{ route('admin.store.destroy', $store->id) }}" method="POST" class="d-inline">
-                @csrf
-                @method('DELETE')
-                <button type="submit"
-                onclick="return confirm('Are you sure you want to delete this store?')"
-                class="btn btn-outline-danger rounded-end delete-store-btn"
-                title="Delete Store">
+            <button type="button" class="btn btn-outline-danger delete-store-btn"
+                    data-id="{{ $store->id }}" data-name="{{ $store->name }}"
+                    data-bs-toggle="tooltip" title="Delete Store">
                 <i class="mdi mdi-trash-can-outline"></i>
             </button>
-            </form>
-
         </div>
     </td>
 </tr>

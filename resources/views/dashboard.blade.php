@@ -597,7 +597,7 @@
                     <div class="action-description">Update your personal information and preferences</div>
                 </a>
 
-                <a href="{{ route('profile.index') }}" class="action-card">
+                <a href="{{ route('profile.edit') }}" class="action-card">
                     <div class="action-icon">
                         <i class="bi bi-shield-lock"></i>
                     </div>

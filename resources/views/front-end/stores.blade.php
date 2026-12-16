@@ -1,251 +1,200 @@
 @extends('layouts.master')
-@section('title', 'Latest Discount Codes of ' . date('Y') . ' | Best Offers and Deals On ' . config('app.name'))
-@section('description', 'Discover amazing stores with exclusive offers, discounts, and coupons. Find the best deals from top brands in one place.')
-@section('keywords', 'stores, offers, discounts, coupons, deals, shopping, brands, savings')
-@section('author', 'Your Brand Name')
-@section('content')
+
+@section('title', 'Explore Stores & Brands ' . date('Y') . ' | ' . config('app.name'))
+@section('description', 'Discover the brands and stores featured across our journal. Browse thoughtfully curated partners in one place.')
+@section('keywords', 'stores, brands, partners, directory, ' . config('app.name'))
+@section('author', config('app.name'))
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/stores.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/stores.css') }}">
 @endpush
 
-<main class="container py-4">
-    <!-- Page Header -->
-    <header class="page-header">
-        <div class="container">
-            <h1 class="page-title floating-text">@lang('nav.stores')</h1>
-            <p class="page-subtitle">
-                Discover amazing stores with exclusive offers and discounts. Find the best deals from trusted brands.
+@section('content')
+<main class="journal-stores">
+
+    {{-- ================= HEADER ================= --}}
+    <header class="j-stores-header">
+        <div class="container text-center position-relative">
+            <span class="j-section-label">Directory</span>
+            <h1>@lang('nav.stores')</h1>
+            <p class="j-stores-lead">
+                Discover the brands and stores featured across our journal — thoughtfully curated, always worth a look.
             </p>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <div class="container py-4">
-        <!-- Breadcrumb Navigation -->
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb breadcrumb-custom">
-                <li class="breadcrumb-item">
-                    <a href="{{ url(app()->getLocale() . '/') }}" class="text-decoration-none">
-                        <i class="fas fa-home me-1"></i>@lang('nav.home')
+    <div class="container pb-5">
+
+        {{-- ================= BREADCRUMB ================= --}}
+        <nav aria-label="breadcrumb" class="reveal">
+            <ol class="j-breadcrumb">
+                <li>
+                    <a href="{{ url(app()->getLocale() . '/') }}">
+                        <i class="bi bi-house-door"></i> @lang('nav.home')
                     </a>
                 </li>
-                <li class="breadcrumb-item active d-flex align-items-center" aria-current="page">
-                    <span class="mx-2 text-muted">
-                        <i class="fas fa-chevron-right small"></i>
-                    </span>
-                    <i class="fas fa-store me-2 text-primary"></i>
-                    @lang('nav.stores')
+                <li class="sep">/</li>
+                <li class="current" aria-current="page">
+                    <i class="bi bi-shop me-1"></i> @lang('nav.stores')
                 </li>
             </ol>
         </nav>
 
-        <!-- Stats Bar -->
-        <div class="stats-bar">
-            <div class="stat-item">
-                <i class="fas fa-store"></i>
-                <span>{{ $stores->total() }} Stores</span>
+        {{-- ================= STATS BAR ================= --}}
+        <div class="j-stats-bar reveal">
+            <div class="j-stat-chip">
+                <div class="j-stat-chip-icon">
+                    <i class="bi bi-shop"></i>
+                </div>
+                <div>
+                    <div class="j-stat-chip-num">{{ $stores->total() }}</div>
+                    <div class="j-stat-chip-label">Stores</div>
+                </div>
             </div>
-            <div class="stat-item">
-                <i class="fas fa-tags"></i>
-                <span>Latest {{ date('Y') }} Deals</span>
+
+            <div class="j-stat-chip">
+                <div class="j-stat-chip-icon j-stat-chip-icon-forest">
+                    <i class="bi bi-calendar3"></i>
+                </div>
+                <div>
+                    <div class="j-stat-chip-num">{{ date('Y') }}</div>
+                    <div class="j-stat-chip-label">Fresh this year</div>
+                </div>
             </div>
-            <div class="stat-item">
-                <i class="fas fa-star"></i>
-                <span>Verified Offers</span>
+
+            <div class="j-stat-chip">
+                <div class="j-stat-chip-icon">
+                    <i class="bi bi-patch-check"></i>
+                </div>
+                <div>
+                    <div class="j-stat-chip-num">100%</div>
+                    <div class="j-stat-chip-label">Curated brands</div>
+                </div>
+            </div>
+
+            {{-- Search — filters cards client-side --}}
+            <div class="j-search-box">
+                <i class="bi bi-search"></i>
+                <input type="search"
+                       id="storeSearch"
+                       placeholder="Search stores…"
+                       aria-label="Search stores"
+                       autocomplete="off">
             </div>
         </div>
 
-        <!-- Stores Grid -->
-        <div class="stores-grid">
+        {{-- ================= STORES GRID ================= --}}
+        <div class="row g-3 g-md-4" id="storesGrid">
+
             @forelse ($stores as $store)
-                <a href="{{route('store.detail', ['slug' => $store->slug]) }}" class="text-decoration-none">
-                    <div class="store-card">
-                        <div class="store-image-container">
-                            <img
-                                src="{{ $store->image_url }}"
-                                onerror="this.src='{{ asset('assets/img/no-image-found.png') }}'"
-                                class="store-image"
-                                alt="{{ $store->name }}"
-                                loading="lazy"
-                            />
-                            @if($store->top_store)
-                                <div class="store-badge">
-                                    <i class="fas fa-crown me-1"></i>Top Store
-                                </div>
-                            @endif
+                <div class="col-6 col-sm-4 col-md-3 col-lg-3 col-xl-2 store-item reveal"
+                     data-name="{{ strtolower($store->name) }}">
+                    <a href="{{ route('store.detail', ['slug' => $store->slug]) }}" class="j-store-card">
+
+                        @if($store->top_store)
+                            <span class="j-store-top">
+                                <i class="bi bi-star-fill"></i> Top
+                            </span>
+                        @endif
+
+                        <div class="j-store-logo">
+                            <img src="{{ $store->image_url }}"
+                                 alt="{{ $store->name }}"
+                                 loading="lazy"
+                                 onerror="this.src='{{ asset('assets/img/no-image-found.png') }}'">
                         </div>
-                        <div class="store-content">
-                            <h5 class="store-name">
-                                {{ $store->name ?: 'Store Name' }}
-                            </h5>
-                            <div class="store-meta">
-                                <i class="fas fa-tag"></i>
-                                <span>{{ $store->coupons_count ?? '0'}} Offers</span>
-                            </div>
+
+                        <h3 class="j-store-name">{{ $store->name ?: 'Store' }}</h3>
+
+                        <div class="j-store-meta">
+                            <i class="bi bi-tags"></i>
+                            <span>{{ $store->coupons_count ?? 0 }} offers</span>
                         </div>
-                    </div>
-                </a>
+
+                    </a>
+                </div>
             @empty
                 <div class="col-12">
-                    <div class="no-stores-card">
-                        <div class="no-stores-icon">
-                            <i class="fas fa-store-slash"></i>
+                    <div class="j-empty-state reveal">
+                        <div class="j-empty-icon">
+                            <i class="bi bi-shop-window"></i>
                         </div>
-                        <h4 class="text-dark mb-3">No Stores Available</h4>
-                        <p class="text-muted mb-0">
-                            @lang('message.No stores found in this category!Explore new')
-                        </p>
+                        <h4>No stores available yet</h4>
+                        <p>@lang('message.No stores found in this category!Explore new')</p>
+                        <a href="{{ url(app()->getLocale() . '/') }}" class="btn-outline-custom mt-3">
+                            <i class="bi bi-arrow-left"></i> Back to home
+                        </a>
                     </div>
                 </div>
             @endforelse
+
         </div>
 
-        <!-- Pagination -->
+        {{-- Client-side "no results" message (hidden by default) --}}
+        <div class="j-empty-state d-none" id="noResults">
+            <div class="j-empty-icon">
+                <i class="bi bi-search"></i>
+            </div>
+            <h4>No matches found</h4>
+            <p>Try a different search term.</p>
+        </div>
+
+        {{-- ================= PAGINATION ================= --}}
         @if($stores->hasPages())
-            <div class="d-flex justify-content-center mt-5">
-                <nav aria-label="Stores pagination">
-                    <ul class="pagination pagination-custom">
-                        {{ $stores->links('pagination::bootstrap-5') }}
-                    </ul>
-                </nav>
+            <div class="j-pagination-wrapper reveal">
+                <div>
+                    {{ $stores->links('pagination::bootstrap-5') }}
+                </div>
             </div>
         @endif
+
     </div>
 </main>
+@endsection
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Add scroll animation for stats bar
-    const statsBar = document.querySelector('.stats-bar');
-    if (statsBar) {
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* ---------- Client-side store search ---------- */
+    const searchInput = document.getElementById('storeSearch');
+    const storeItems  = document.querySelectorAll('.store-item');
+    const noResults   = document.getElementById('noResults');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            const q = this.value.trim().toLowerCase();
+            let visible = 0;
+
+            storeItems.forEach(item => {
+                const name = item.getAttribute('data-name') || '';
+                const match = !q || name.includes(q);
+                item.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+
+            if (noResults) {
+                noResults.classList.toggle('d-none', visible > 0 || !q);
+            }
+        });
+    }
+
+    /* ---------- Reveal on scroll (fallback) ---------- */
+    if ('IntersectionObserver' in window && !document.querySelector('.reveal.in')) {
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
+                    entry.target.classList.add('in');
+                    observer.unobserve(entry.target);
                 }
             });
-        }, {
-            threshold: 0.5
-        });
-        
-        observer.observe(statsBar);
-    }
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
 
-    // Add hover effect to store cards with delay for better performance
-    const storeCards = document.querySelectorAll('.store-card');
-    
-    storeCards.forEach(card => {
-        card.addEventListener('mouseenter', function() {
-            this.style.zIndex = '10';
+        document.querySelectorAll('.reveal').forEach((el, i) => {
+            el.style.transitionDelay = (i % 6) * 50 + 'ms';
+            observer.observe(el);
         });
-        
-        card.addEventListener('mouseleave', function() {
-            this.style.zIndex = '1';
-        });
-    });
-
-    // Add parallax effect to page header
-    const pageHeader = document.querySelector('.page-header');
-    if (pageHeader) {
-        window.addEventListener('scroll', function() {
-            const scrolled = window.pageYOffset;
-            const rate = scrolled * -0.5;
-            pageHeader.style.backgroundPosition = `50% ${rate}px`;
-        });
-    }
-
-    // Add lazy loading animation for images
-    const images = document.querySelectorAll('.store-image');
-    const imageObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const img = entry.target;
-                img.src = img.dataset.src || img.src;
-                img.classList.add('loaded');
-                imageObserver.unobserve(img);
-            }
-        });
-    });
-
-    images.forEach(img => {
-        if (!img.classList.contains('loaded')) {
-            imageObserver.observe(img);
-        }
-    });
-
-    // Add page load animation
-    document.body.style.opacity = '0';
-    window.requestAnimationFrame(() => {
-        document.body.style.transition = 'opacity 0.5s ease';
-        document.body.style.opacity = '1';
-    });
-
-    // Add ripple effect to pagination buttons
-    const paginationLinks = document.querySelectorAll('.page-link');
-    paginationLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            const x = e.clientX - e.target.getBoundingClientRect().left;
-            const y = e.clientY - e.target.getBoundingClientRect().top;
-            
-            const ripple = document.createElement('span');
-            ripple.style.left = x + 'px';
-            ripple.style.top = y + 'px';
-            ripple.classList.add('ripple');
-            this.appendChild(ripple);
-            
-            setTimeout(() => ripple.remove(), 600);
-        });
-    });
-
-    // Add scroll animation for store cards
-    const storeGrid = document.querySelector('.stores-grid');
-    if (storeGrid) {
-        const gridObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const cards = entry.target.querySelectorAll('.store-card');
-                    cards.forEach((card, index) => {
-                        card.style.animationDelay = `${index * 0.1}s`;
-                    });
-                    gridObserver.unobserve(entry.target);
-                }
-            });
-        }, {
-            threshold: 0.1
-        });
-        
-        gridObserver.observe(storeGrid);
     }
 });
-
-// Add CSS for ripple effect
-const style = document.createElement('style');
-style.textContent = `
-    .ripple {
-        position: absolute;
-        background: rgba(255, 255, 255, 0.7);
-        border-radius: 50%;
-        transform: scale(0);
-        animation: ripple 0.6s linear;
-        pointer-events: none;
-    }
-    
-    @keyframes ripple {
-        to {
-            transform: scale(4);
-            opacity: 0;
-        }
-    }
-    
-    .page-link {
-        position: relative;
-        overflow: hidden;
-    }
-`;
-document.head.appendChild(style);
 </script>
 @endpush
-
-@endsection

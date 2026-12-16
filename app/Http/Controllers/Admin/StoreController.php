@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
+
 use App\Http\Controllers\Controller;
 use App\Models\Store;
 use App\Models\Language;
@@ -18,46 +19,143 @@ class StoreController extends Controller
 {
     private const DISK      = 'public';
     private const IMAGE_DIR = 'stores';
-    /**
-     * Display a listing of the resource.
-     */
+
+    /* ==================================================================
+     * INDEX — returns view for normal requests, JSON for AJAX
+     * ================================================================== */
     public function index(Request $request)
     {
-
-        $languages = Language::whereHas('stores')->get();
+        $languages        = Language::whereHas('stores')->orderBy('name')->get();
         $selectedLanguage = $request->input('language_id');
-        $query = Store::select('id', 'slug', 'name', 'category_id', 'user_id', 'network_id', 'image', 'created_at', 'status', 'updated_id', 'updated_at', 'language_id')
-            ->with('user', 'updatedby', 'language', 'network')
-            ->when($selectedLanguage, function($query) use ($selectedLanguage) {
-                return $query->where('language_id', $selectedLanguage);
-            })
-            ->orderBy('created_at', 'desc');
-        if ($request->ajax()) {
-            $stores = $query->limit(200)->get();
 
-            return response()->json([
-                'html' => view('admin.stores.partials.store-list', compact('stores'))->render()
-            ]);
+        if ($request->ajax() || $request->wantsJson()) {
+            return $this->storesJson($request);
         }
-        $stores = $query->get();
 
-        return view('admin.stores.index', compact('stores', 'languages', 'selectedLanguage'));
+        return view('admin.stores.index', compact('languages', 'selectedLanguage'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-       public function create()
+    /* ==================================================================
+     * Base query — JOINs so we can sort & search by related names
+     * ================================================================== */
+    protected function buildStoresQuery(Request $request)
     {
-      $categories = Category::orderBy('created_at', 'desc')->get();
-        $networks = Network::orderBy('created_at', 'desc')->get();
-        $languages = language::orderBy('created_at', 'desc')->get();
+        $search     = trim((string) $request->input('search', ''));
+        $languageId = $request->input('language_id');
+
+        $sortable = [
+            'id'         => 'stores.id',
+            'name'       => 'stores.name',
+            'status'     => 'stores.status',
+            'created_at' => 'stores.created_at',
+            'updated_at' => 'stores.updated_at',
+            'category'   => 'categories.name',
+            'network'    => 'networks.name',
+            'language'   => 'languages.name',
+        ];
+
+        $sortBy  = $request->input('sort_by', 'created_at');
+        $sortDir = strtolower((string) $request->input('sort_dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+        $sortCol = $sortable[$sortBy] ?? 'stores.created_at';
+
+        return Store::query()
+            ->select([
+                'stores.id', 'stores.slug', 'stores.name', 'stores.category_id',
+                'stores.user_id', 'stores.network_id', 'stores.image',
+                'stores.created_at', 'stores.status', 'stores.updated_id',
+                'stores.updated_at', 'stores.language_id',
+            ])
+            ->leftJoin('categories', 'categories.id', '=', 'stores.category_id')
+            ->leftJoin('networks',   'networks.id',   '=', 'stores.network_id')
+            ->leftJoin('languages',  'languages.id',  '=', 'stores.language_id')
+            ->with([
+                'user:id,name',
+                'updatedby:id,name',
+                'category:id,name',
+                'network:id,name',
+                'language:id,name',
+            ])
+            ->when($languageId, fn ($q) => $q->where('stores.language_id', $languageId))
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($q) use ($search) {
+                    $q->where('stores.name',       'like', "%{$search}%")
+                      ->orWhere('stores.slug',     'like', "%{$search}%")
+                      ->orWhere('categories.name', 'like', "%{$search}%")
+                      ->orWhere('networks.name',   'like', "%{$search}%")
+                      ->orWhere('languages.name',  'like', "%{$search}%");
+                });
+            })
+            ->orderBy($sortCol, $sortDir)
+            ->orderBy('stores.id', 'desc');
+    }
+
+    /* ==================================================================
+     * JSON endpoint for the custom table
+     * ================================================================== */
+    protected function storesJson(Request $request)
+    {
+        $perPage = (int) $request->input('per_page', 10);
+        $perPage = max(1, min($perPage, 100));
+
+        $sortBy  = $request->input('sort_by', 'created_at');
+        $sortDir = strtolower((string) $request->input('sort_dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        $paginator = $this->buildStoresQuery($request)->paginate($perPage);
+
+        $data = collect($paginator->items())->map(fn (Store $store) => [
+            'id'              => $store->id,
+            'name'            => $store->name,
+            'slug'            => $store->slug,
+            'image_url'       => $store->image_url,
+            'user_name'       => optional($store->user)->name,
+            'category_name'   => optional($store->category)->name,
+            'network_name'    => optional($store->network)->name,
+            'language_name'   => optional($store->language)->name,
+            'status'          => (bool) $store->status,
+            'created_at'      => optional($store->created_at)->format('M d, Y'),
+            'updated_at'      => optional($store->updated_at)->format('M d, Y'),
+            'updated_by_name' => optional($store->updatedby)->name,
+            'urls' => [
+                'edit'    => route('admin.store.edit', $store->id),
+                'show'    => route('admin.store.show', $store->id),
+                'front'   => route('store.detail', $store->slug),
+                'destroy' => route('admin.store.destroy', $store->id),
+            ],
+        ]);
+
+        return response()->json([
+            'data' => $data,
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'per_page'     => $paginator->perPage(),
+                'total'        => $paginator->total(),
+                'from'         => $paginator->firstItem(),
+                'to'           => $paginator->lastItem(),
+            ],
+            'sort'    => ['by' => $sortBy, 'dir' => $sortDir],
+            'filters' => [
+                'search'      => $request->input('search', ''),
+                'language_id' => $request->input('language_id', ''),
+            ],
+        ]);
+    }
+
+    /* ==================================================================
+     * CREATE
+     * ================================================================== */
+    public function create()
+    {
+        $categories = Category::orderBy('created_at', 'desc')->get();
+        $networks   = Network::orderBy('created_at', 'desc')->get();
+        $languages  = Language::orderBy('created_at', 'desc')->get();
+
         return view('admin.stores.create', compact('categories', 'networks', 'languages'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    /* ==================================================================
+     * STORE
+     * ================================================================== */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -71,7 +169,7 @@ class StoreController extends Controller
             'meta_description' => 'nullable|string|max:255',
             'content'          => 'nullable|string',
             'about'            => 'nullable|string',
-            'description'      => 'required|string',
+            'description'      => 'nullable|string',
             'language_id'      => 'required|exists:languages,id',
             'category_id'      => 'required|exists:categories,id',
             'network_id'       => 'nullable|exists:networks,id',
@@ -107,44 +205,44 @@ class StoreController extends Controller
             ->with('success', 'Store created successfully.');
     }
 
-
-    /**
-     * Display the specified resource.
-     */
+    /* ==================================================================
+     * SHOW
+     * ================================================================== */
     public function show(Store $store)
     {
-
         if (!$store) {
             abort(404);
         }
 
-        // Get related coupons
         $coupons = Coupon::with('user')
             ->where('store_id', $store->id)
             ->orderByRaw('CAST(`order` AS SIGNED) ASC')
             ->get();
-        $stores = Store::with('user', 'language', 'category', 'network')->orderBy('created_at', 'desc')->get();
-        $languages = language::orderBy('created_at', 'desc')->get();
+
+        $stores    = Store::with('user', 'language', 'category', 'network')
+            ->orderBy('created_at', 'desc')
+            ->get();
+        $languages = Language::orderBy('created_at', 'desc')->get();
 
         return view('admin.stores.show', compact('store', 'coupons', 'stores', 'languages'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+    /* ==================================================================
+     * EDIT
+     * ================================================================== */
     public function edit(Store $store)
     {
         $categories = Category::orderBy('created_at', 'desc')->get();
-        $networks = Network::orderBy('created_at', 'desc')->get();
-        $languages = Language::orderBy('created_at', 'desc')->get();
+        $networks   = Network::orderBy('created_at', 'desc')->get();
+        $languages  = Language::orderBy('created_at', 'desc')->get();
+
         return view('admin.stores.edit', compact('store', 'categories', 'networks', 'languages'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-
-   public function update(Request $request, Store $store): RedirectResponse
+    /* ==================================================================
+     * UPDATE
+     * ================================================================== */
+    public function update(Request $request, Store $store): RedirectResponse
     {
         $validated = $request->validate([
             'name'             => 'required|string|max:255',
@@ -157,7 +255,7 @@ class StoreController extends Controller
             'meta_description' => 'nullable|string|max:255',
             'content'          => 'nullable|string',
             'about'            => 'nullable|string',
-            'description'      => 'required|string',
+            'description'      => 'nullable|string',
             'language_id'      => 'required|exists:languages,id',
             'category_id'      => 'required|exists:categories,id',
             'network_id'       => 'nullable|exists:networks,id',
@@ -165,22 +263,16 @@ class StoreController extends Controller
             'destination_url'  => 'required|url',
         ]);
 
-        // Preserve existing image unless a new one is uploaded.
         $newImage = $store->image;
 
         if ($request->hasFile('image')) {
             $oldImage = $store->image ? basename($store->image) : null;
 
-            // Upload FIRST — a failure here leaves the row pointing at
-            // the still-valid old file rather than a missing one.
             $newImage = $this->uploadImage(
                 $request->file('image'),
                 $validated['slug'] ?? $validated['name']
             );
 
-            // Only delete the old file if the filename actually changed —
-            // same slug + same extension = same filename = overwritten in
-            // place, and deleting it would wipe the file we just wrote.
             if ($oldImage && $newImage && $oldImage !== $newImage) {
                 $this->deleteImage($oldImage);
             }
@@ -211,26 +303,26 @@ class StoreController extends Controller
             ->with('success', 'Store updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-      public function destroy(Store $store): RedirectResponse
+    /* ==================================================================
+     * DESTROY — returns JSON for AJAX, redirect otherwise
+     * ================================================================== */
+    public function destroy(Request $request, $id)
     {
-        // Image cleanup handled by Store::booted() deleting hook.
+        $store = Store::findOrFail($id);
         $store->delete();
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['success' => true]);
+        }
 
         return redirect()
             ->route('admin.store.index')
             ->with('success', 'Store deleted successfully.');
     }
-      /* ------------------------------------------------------------------ */
-    /* Image helpers                                                       */
-    /* ------------------------------------------------------------------ */
 
-    /**
-     * Store the image on the public disk and return the filename only.
-     * Filename = slug + extension (e.g. "amazon.png").
-     */
+    /* ==================================================================
+     * Image helpers
+     * ================================================================== */
     private function uploadImage(UploadedFile $file, string $slug): string
     {
         $ext = strtolower(

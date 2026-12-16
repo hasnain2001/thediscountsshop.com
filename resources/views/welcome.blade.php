@@ -12,13 +12,6 @@
 @section('content')
 <main class="journal-home">
 
-    @php
-        $heroBlog   = $blogs->get(0);
-        $featured   = $blogs->get(1);
-        $miniBlogs  = $blogs->slice(2, 2);
-        $latest     = $blogs->slice(4);
-    @endphp
-
     {{-- ================= HERO ================= --}}
     <section class="hero">
         <div class="container position-relative">
@@ -168,6 +161,54 @@
             </div>
         </div>
     </section>
+    @endif
+
+    {{-- ================= BLOGS BY CATEGORY ================= --}}
+    @if(isset($categorySections) && $categorySections->count())
+        @foreach($categorySections as $section)
+            <section class="section pt-0">
+                <div class="container">
+                    <div class="section-head reveal">
+                        <div>
+                            <div class="section-label">{{ $section['category']->name }}</div>
+                            <h2>{{ $section['category']->name }} stories</h2>
+                        </div>
+                        <a href="{{ route('category.detail', ['slug' => $section['category']->slug]) }}"
+                           class="link-arrow">
+                            View all <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="row g-4">
+                        @foreach($section['blogs'] as $blog)
+                            <div class="col-12 col-md-6 col-lg-4 reveal">
+                                <a href="{{ route('blog.detail', ['slug' => $blog->slug]) }}" class="post-card">
+                                    <div class="post-media">
+                                        <img src="{{ $blog->image_url }}"
+                                             alt="{{ $blog->name }}"
+                                             loading="lazy"
+                                             onerror="this.src='{{ asset('assets/img/no-image-found.png') }}'">
+                                    </div>
+                                    <div class="post-body">
+                                        <div class="post-tag">{{ $section['category']->name }}</div>
+                                        <h3 class="post-title">{{ Str::limit($blog->name, 70) }}</h3>
+                                        @if($blog->description)
+                                            <p class="post-excerpt">{{ Str::limit(strip_tags($blog->description), 100) }}</p>
+                                        @endif
+                                        <div class="post-meta">
+                                            <span class="author-dot">{{ strtoupper(substr(config('app.name'), 0, 2)) }}</span>
+                                            <span>{{ config('app.name') }}</span>
+                                            <span class="opacity-50">·</span>
+                                            <span>{{ max(1, ceil(str_word_count(strip_tags($blog->description ?? '')) / 200)) }} min</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endforeach
     @endif
 
     {{-- ================= LATEST ================= --}}

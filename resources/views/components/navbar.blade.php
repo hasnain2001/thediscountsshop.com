@@ -127,12 +127,12 @@
                    href="{{ route('blogs.index', ['lang' => app()->getLocale()]) }}">
                     <i class="bi bi-journal-text d-lg-none me-2"></i>@lang('nav.stories')
                 </a>
-                <a class="nav-link-custom {{ request()->is('*/blog*') ? 'active' : '' }}"
-                   href="{{ route('blogs.index', ['lang' => app()->getLocale()]) }}">
+                <a class="nav-link-custom {{ request()->is('*/guides*') ? 'active' : '' }}"
+                   href="{{ route('guides.index', ['lang' => app()->getLocale()]) }}">
                     <i class="bi bi-journal-text d-lg-none me-2"></i>@lang('nav.guides')
                 </a>
-                <a class="nav-link-custom {{ request()->is('*/blog*') ? 'active' : '' }}"
-                   href="{{ route('blogs.index', ['lang' => app()->getLocale()]) }}">
+                <a class="nav-link-custom {{ request()->is('*/lifestyle*') ? 'active' : '' }}"
+                   href="{{ route('lifestyle.index', ['lang' => app()->getLocale()]) }}">
                     <i class="bi bi-journal-text d-lg-none me-2"></i>@lang('nav.Lifestyle')
                 </a>
                 

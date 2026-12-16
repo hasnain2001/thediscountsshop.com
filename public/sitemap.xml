@@ -2920,9 +2920,6 @@
     <loc>http://127.0.0.1:8000/store/spacegoods-us</loc>
             </url>
     <url>
-    <loc>http://127.0.0.1:8000/store/hello-world</loc>
-            </url>
-    <url>
     <loc>http://127.0.0.1:8000/blog/the-powerof-viator-exploring-the-world-one-experience-ata-time</loc>
             </url>
     <url>
@@ -3119,6 +3116,9 @@
             </url>
     <url>
     <loc>http://127.0.0.1:8000/blog/hello-world</loc>
+            </url>
+    <url>
+    <loc>http://127.0.0.1:8000/blog/pakistan-sy-zinda-bhag</loc>
             </url>
     <url>
     <loc>http://127.0.0.1:8000/category/apparel-and-clothing</loc>

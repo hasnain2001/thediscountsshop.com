@@ -75,8 +75,8 @@
 
                             <!-- Author Info -->
                             <div class="j-post-author">
-                                <span class="author-dot">{{ substr($blog->user->name ?? 'A', 0, 1) }}</span>
-                                <span class="author-name">{{ $blog->user->name ?? 'Admin' }}</span>
+                                <span class="author-dot">{{ substr('Editorial Team', 0, 1) }}</span>
+                                <span class="author-name">{{ 'Editorial Team' }}</span>
                                 <span class="j-post-link">Read <i class="bi bi-arrow-right"></i></span>
                             </div>
                         </div>

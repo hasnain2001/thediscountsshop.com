@@ -45,6 +45,10 @@ class Category extends Model
     {
         return $this->hasMany(Store::class, 'category_id');
     }
+        public function blogs()
+    {
+        return $this->hasMany(Blog::class, 'category_id');
+    }
 
     /* ---------- Image accessor ---------- */
 

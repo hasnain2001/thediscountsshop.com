@@ -2,134 +2,99 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Store;
-use App\Models\Coupon;
-use App\Models\Category;
 use App\Models\Blog;
+use App\Models\Category;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class SearchController extends Controller
 {
+    /**
+     * Quick jump: any search form submission lands on the results page.
+     * (No more "redirect straight to store detail" since stores are removed.)
+     */
     public function search(Request $request)
     {
-        $query = strtolower(trim($request->input('query')));
-        $slugQuery = Str::slug($query);
-
-        $stores = Store::where('slug', 'like', "%$slugQuery%")->pluck('slug');
-        $store = Store::where('slug', $slugQuery)->first();
-
-        if ($store) {
-            return redirect()->route('store.detail', ['slug' => $store->slug]);
-        }
-
-        if ($request->ajax()) {
-            return response()->json(['stores' => $stores]);
-        }
+        $query = trim((string) $request->input('query', ''));
 
         return redirect()->route('search_results', ['query' => $query]);
     }
+
+    /**
+     * Search results — blogs + categories only.
+     */
     public function searchResults(Request $request)
     {
-        $query = $request->input('query');
-        $searchType = $request->input('type', 'all');
+        $query      = trim((string) $request->input('query', ''));
+        $searchType = $request->input('type', 'all'); // all | blogs | categories
 
-        // Initialize variables
-        $stores = collect();
-        $coupons = collect();
+        // Collections default to empty
+        $blogs      = collect();
         $categories = collect();
-        $blogs = collect();
 
-        // Initialize total counts
-        $totalStores = 0;
-        $totalCoupons = 0;
+        $totalBlogs      = 0;
         $totalCategories = 0;
-        $totalBlogs = 0;
 
-        // Items per page configuration
+        // Items shown per tab
         $itemsPerPage = [
-            'all' => 5,
-            'stores' => 12,
-            'coupons' => 12,
+            'all'        => 6,
+            'blogs'      => 9,
             'categories' => 12,
-            'blogs' => 6
         ];
 
-        // Search based on type
-        switch ($searchType) {
-            case 'stores':
-                $stores = Store::where('name', 'like', "%$query%")
-                    ->paginate($itemsPerPage['stores'])
-                    ->appends(['query' => $query, 'type' => $searchType]);
-                $totalStores = $stores->total();
-                break;
+        // Guard against empty query — avoid running useless LIKE '%' queries
+        if ($query !== '') {
 
-            case 'coupons':
-                $coupons = Coupon::where('name', 'like', "%$query%")
-                    ->with('store')
-                    ->paginate($itemsPerPage['coupons'])
-                    ->appends(['query' => $query, 'type' => $searchType]);
-                $totalCoupons = $coupons->total();
-                break;
+            switch ($searchType) {
 
-            case 'categories':
-                $categories = Category::where('name', 'like', "%$query%")
-                    ->paginate($itemsPerPage['categories'])
-                    ->appends(['query' => $query, 'type' => $searchType]);
-                $totalCategories = $categories->total();
-                break;
+                case 'blogs':
+                    $blogs = Blog::where('status', 1)
+                        ->where('name', 'like', "%{$query}%")
+                        ->orderBy('created_at', 'desc')
+                        ->paginate($itemsPerPage['blogs'])
+                        ->appends(['query' => $query, 'type' => $searchType]);
 
-            case 'blogs':
-                $blogs = Blog::where('name', 'like', "%$query%")
-                    ->paginate($itemsPerPage['blogs'])
-                    ->appends(['query' => $query, 'type' => $searchType]);
-                $totalBlogs = $blogs->total();
-                break;
+                    $totalBlogs = $blogs->total();
+                    break;
 
-            default: // 'all'
-                // For 'all' type, calculate all totals
-                $totalStores = Store::where('name', 'like', "%$query%")->count();
-                $totalCoupons = Coupon::where('name', 'like', "%$query%")->orWhere('code', 'like', "%$query%")->count();
-                $totalCategories = Category::where('name', 'like', "%$query%")->count();
-                $totalBlogs = Blog::where('title', 'like', "%$query%")->count();
+                case 'categories':
+                    $categories = Category::where('status', 1)
+                        ->where('name', 'like', "%{$query}%")
+                        ->paginate($itemsPerPage['categories'])
+                        ->appends(['query' => $query, 'type' => $searchType]);
 
-                // Get limited results
-                $stores = Store::where('name', 'like', "%$query%")
-                    ->limit($itemsPerPage['all'])
-                    ->get();
+                    $totalCategories = $categories->total();
+                    break;
 
-                $coupons = Coupon::where('name', 'like', "%$query%")
-                    ->with('store')
-                    ->limit($itemsPerPage['all'])
-                    ->get();
+                default: // 'all'
+                    // Totals for the tab counts
+                    $totalBlogs      = Blog::where('status', 1)
+                        ->where('name', 'like', "%{$query}%")->count();
 
-                $categories = Category::where('name', 'like', "%$query%")
-                    ->limit($itemsPerPage['all'])
-                    ->get();
+                    $totalCategories = Category::where('status', 1)
+                        ->where('name', 'like', "%{$query}%")->count();
 
-                $blogs = Blog::where('name', 'like', "%$query%")
-                    ->limit($itemsPerPage['all'])
-                    ->get();
-                break;
-        }
+                    // Limited preview collections
+                    $blogs = Blog::where('status', 1)
+                        ->where('name', 'like', "%{$query}%")
+                        ->orderBy('created_at', 'desc')
+                        ->limit($itemsPerPage['all'])
+                        ->get();
 
-        $store = Store::where('name', $query)->first();
-
-        if ($store && $searchType === 'all') {
-            return redirect()->route('store.detail', ['slug' => Str::slug($store->slug)]);
+                    $categories = Category::where('status', 1)
+                        ->where('name', 'like', "%{$query}%")
+                        ->limit($itemsPerPage['all'])
+                        ->get();
+                    break;
+            }
         }
 
         return view('front-end.search_result', compact(
-            'stores',
-            'coupons',
-            'categories',
             'blogs',
+            'categories',
             'query',
             'searchType',
-            'totalStores',
-            'totalCoupons',
-            'totalCategories',
-            'totalBlogs'
+            'totalBlogs',
+            'totalCategories'
         ));
     }
 }

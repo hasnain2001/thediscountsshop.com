@@ -42,7 +42,7 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::controller(SearchController::class)->name('')->group(function () {
     Route::get('/search/store', 'searchStores')->name('search.store');
     Route::get('/search/store/coupons', 'searchStoresCoupons')->name('search.store.coupons');
-    Route::get('/search',  'search')->name('search');
+    Route::get('/Search',  'search')->name('search');
     Route::get('/search_results',  'searchResults')->name('search_results');
     });
     Route::resource('/slider', SliderController::class)->names('slider');

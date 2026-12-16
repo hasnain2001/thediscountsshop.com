@@ -111,9 +111,9 @@
                 </nav>
 
                 <!-- Optional: Store logo or image -->
-                @if(!empty($store->logo))
+                @if(!empty($store->image))
                 <div class="breadcrumb-store-logo">
-                    <img src="{{ $store->logo }}" alt="{{ $store->name }}" class="store-logo">
+                    <img src="{{ $store->image_url }}" alt="{{ $store->name }}" class="store-logo">
                 </div>
                 @endif
             </div>
@@ -145,7 +145,7 @@
                             <span class="text-muted small">(4.8/5) • {{ $totalCount }} offers</span>
                         </div>
                         <p class="store-tagline mb-0 d-none d-md-block">
-                            {{ $store->description, 150 }}
+                            {{ $store->description ?? __('message.description') }}
                         </p>
                         <a href="{{ $store->destination_url }}" target="_blank" class="btn btn-golden btn-sm">
                             <i class="fas fa-external-link-alt me-2"></i>@lang('message.Visit Store')
@@ -336,7 +336,7 @@
                                         <h4 class="blog-title h5 mb-3">{{ $blog->title }}</h4>
                                         @if($blog->image)
                                         <img class="blog-image img-fluid rounded mb-3"
-                                            src="{{ asset('uploads/blogs/' . $blog->image) }}"
+                                            src="{{ $blog->image_url }}"
                                             alt="{{ $blog->title }}"
                                             loading="lazy"
                                             style="max-height: 200px; object-fit: cover;">
@@ -367,7 +367,7 @@
                             </div>
                             <div class="card-body">
                                 <div class="text-center mb-4">
-                                    <img src="{{ asset('uploads/stores/' . $store->image) }}"
+                                    <img src="{{ $store->image_url }}"
                                         class="store-sidebar-image mb-3"
                                         alt="{{ $store->name }}"
                                         loading="lazy">
@@ -472,7 +472,7 @@
                                     @foreach ($relatedStores as $relatedStore)
                                     <a href="{{ route('store.detail', ['slug' => Str::slug($relatedStore->slug)]) }}"
                                        class="related-store-item d-flex align-items-center text-decoration-none text-dark mb-3">
-                                        <img src="{{ asset('uploads/stores/' . $relatedStore->image) }}"
+                                        <img src="{{  $relatedStore->image_url }}"
                                             class="related-store-image me-3"
                                             alt="{{ $relatedStore->name }}"
                                             loading="lazy">

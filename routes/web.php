@@ -26,14 +26,12 @@ use App\Http\Middleware\Localization;
     Route::middleware([Localization::class])->group(function () {
         Route::controller(HomeController::class)->group(function () {
             Route::get('/{lang?}', 'index')->name('home');
-            Route::get('/{lang?}/stores', 'stores')->name('stores.index');
             Route::get('store/{slug}', function($slug) {return app(HomeController::class)->StoreDetails('en', $slug, request());})->name('store.detail');
             Route::get('/{lang}/store/{slug}', [HomeController::class, 'StoreDetails'])->name('store_details.withLang');
             Route::get('{lang?}/category', 'category')->name('category.index');
-            Route::get('{lang?}/coupon', 'coupons')->name('coupons.index');
-            Route::get('{lang?}/deal', 'deal')->name('deals.index');
-            Route::get('{lang?}/coupon/{slug}', 'coupon_detail')->name('coupon.detail');
             Route::get('{lang?}/blog', 'blog')->name('blogs.index');
+            Route::get('{lang?}/guides', 'blog')->name('guides.index');
+            Route::get('{lang?}/lifestyle', 'blog')->name('lifestyle.index');
             Route::get('/blog/{slug}',function($slug) {return app(HomeController::class)->blog_detail('en', $slug, request());})->name('blog.detail');
             Route::get('/{lang}/blog/{slug}', 'blog_detail')->name('blog-details.withLang');
             Route::get('{lang?}/contributors', 'contributors')->name('contributors');
@@ -55,3 +53,11 @@ use App\Http\Middleware\Localization;
 
     Route::get('/category/{slug}', [HomeController::class, 'category_detail'])->name('category.detail');
     Route::post('/contact',[ContactController::class, 'store'])->name('contact.store');
+    Route::middleware(['auth', 'role:admin,employee'])->group(function () {
+    Route::controller(HomeController::class)->group(function () {
+    Route::get('/{lang?}/stores', 'stores')->name('stores.index');
+    Route::get('{lang?}/coupon', 'coupons')->name('coupons.index');
+    Route::get('{lang?}/deal', 'deal')->name('deals.index');
+    Route::get('{lang?}/coupon/{slug}', 'coupon_detail')->name('coupon.detail');
+    });
+    });

@@ -67,7 +67,7 @@
                                     <td>{{ $loop->iteration }}</td>
                                     <td>
                                         <div class="d-flex align-items-center">
-                                            <img src="{{ $store->image ? asset('uploads/stores/' . $store->image) : asset('images/default-store.png') }}"
+                                            <img src="{{ $store->image_url }}"
                                                  class="rounded me-2"
                                                  alt="{{ $store->name }}"
                                                  width="40"
